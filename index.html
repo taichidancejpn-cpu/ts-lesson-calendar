@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TS レッスンカレンダー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Outfit:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* 単一テーマ（白基調）でデザインを固定。背景・文字色はすべて明示指定 */
+:root{
+  --ground:#ffffff;
+  --surface:#f7fafc;
+  --sunk:#f1f6f9;
+  --hair:#e4edf2;
+  --hair-2:#cfdde5;
+  --ink:#14232d;
+  --soft:#4d6472;
+  --faint:#8298a5;
+  --accent:#0f95ab;
+  --accent-soft:#e3f4f7;
+  --master:#d0356e;
+  --single:#1a63c9;
+  --basic:#0d8064;
+  --shoot:#bf5a10;
+  --vocal:#6b3ac4;
+  --kids:#f0705a;
+  --hiphop:#a12b2b;
+  --contemp:#3d5a80;
+  --trial:#c026d3;
+  --ring:rgba(20,35,45,.09);
+}
+
+*{box-sizing:border-box}
+html{background:var(--ground)}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:"Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;
+  font-size:16px; line-height:1.75; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px; margin:0 auto; padding:0 18px 96px}
+
+/* ---------- masthead ---------- */
+.mast{padding:44px 0 26px; border-bottom:1px solid var(--hair-2)}
+.mast__brand{display:flex; align-items:center; gap:14px; margin:0 0 18px}
+.brandlink{display:block; flex:none; color:var(--ink); transition:opacity .14s, color .14s}
+.brandlink:hover{opacity:.7}
+.brandlink:focus-visible{outline:2px solid var(--accent); outline-offset:4px; border-radius:4px}
+.brandmark{display:block; width:100%; height:auto; aspect-ratio:609/168}
+.mast__logo{width:170px; min-height:47px}
+.mast__kicker{
+  display:flex; align-items:center; gap:12px; margin:0; flex:1;
+  font-family:"Outfit",system-ui,sans-serif; font-weight:700;
+  font-size:11.5px; letter-spacing:.24em; color:var(--accent);
+}
+.foot__brand{display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  margin-top:30px; padding-top:20px; border-top:1px solid var(--hair)}
+.foot__logo{width:120px; min-height:33px; color:var(--faint)}
+@media (max-width:520px){
+  .mast__brand{flex-wrap:wrap; gap:10px}
+  .mast__logo{width:150px}
+  .mast__kicker{flex-basis:100%}
+}
+.mast__kicker::after{content:""; flex:1; height:1px; background:var(--hair)}
+.mast__row{display:flex; align-items:flex-end; gap:22px; flex-wrap:wrap}
+.mast__num{
+  font-family:"Dela Gothic One",system-ui,sans-serif; font-size:clamp(58px,12vw,98px);
+  line-height:.82; letter-spacing:-.03em; color:var(--ink);
+}
+.mast__num span{color:var(--accent)}
+.mast__side{padding-bottom:8px}
+h1{
+  margin:0; font-family:"Dela Gothic One",system-ui,sans-serif; font-weight:400;
+  font-size:clamp(19px,3.4vw,25px); line-height:1.35; letter-spacing:-.01em; color:var(--ink);
+}
+.mast__meta{margin:8px 0 0; font-size:13.5px; color:var(--soft); line-height:1.8}
+.mnav{display:flex; align-items:center; gap:8px; margin:14px 0 0; flex-wrap:wrap}
+.mnav__btn{
+  font:inherit; font-size:13px; font-weight:700; line-height:1; cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px; padding:9px 14px;
+  border:1px solid var(--hair-2); border-radius:999px;
+  background:var(--ground); color:var(--soft);
+  transition:border-color .14s, color .14s, background .14s;
+}
+.mnav__btn:hover:not(:disabled){border-color:var(--accent); color:var(--ink); background:var(--accent-soft)}
+.mnav__btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.mnav__btn:disabled{opacity:.36; cursor:default}
+.mnav__now{
+  font-family:"Outfit",system-ui,sans-serif; font-weight:700; font-size:12px;
+  letter-spacing:.1em; color:var(--faint); padding:0 2px;
+}
+
+/* ---------- filters ---------- */
+.controls{
+  display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+  padding:20px 0 18px; border-bottom:1px solid var(--hair);
+}
+.chip{
+  font:inherit; font-size:13px; font-weight:500; line-height:1; cursor:pointer;
+  display:inline-flex; align-items:center; gap:7px; padding:9px 15px;
+  border:1px solid var(--hair-2); border-radius:999px;
+  background:var(--ground); color:var(--soft);
+  transition:border-color .14s, color .14s, background .14s;
+}
+.chip .dot{width:9px; height:9px; border-radius:50%; background:var(--faint)}
+.chip:hover{border-color:var(--accent); color:var(--ink)}
+.chip:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.chip[aria-pressed="true"]{color:var(--ink); border-color:var(--accent); background:var(--accent-soft); font-weight:700}
+.chip.all[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
+.chip.all .dot{display:none}
+.chip.m[aria-pressed="true"] .dot{background:var(--master)}
+.chip.s[aria-pressed="true"] .dot{background:var(--single)}
+.chip.b[aria-pressed="true"] .dot{background:var(--basic)}
+.chip.p[aria-pressed="true"] .dot{background:var(--shoot)}
+.chip.v[aria-pressed="true"] .dot{background:var(--vocal)}
+.chip.k[aria-pressed="true"] .dot{background:var(--kids)}
+.chip.h[aria-pressed="true"] .dot{background:var(--hiphop)}
+.chip.c[aria-pressed="true"] .dot{background:var(--contemp)}
+.chip.t[aria-pressed="true"] .dot{background:var(--trial)}
+
+/* ---------- calendar ---------- */
+.cal{margin-top:26px}
+.dows{
+  display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:9px;
+  font-family:"Outfit",system-ui,sans-serif; font-weight:700; font-size:11.5px; letter-spacing:.14em;
+}
+.dows span{text-align:center; color:var(--faint)}
+.dows span:first-child{color:var(--master)}
+.dows span:last-child{color:var(--single)}
+.grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px}
+
+.day{
+  font:inherit; color:var(--ink); text-align:left; cursor:pointer;
+  background:var(--ground); border:1px solid var(--hair); border-radius:12px;
+  padding:9px 6px 10px; min-height:82px;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  transition:border-color .14s, background .14s, box-shadow .14s;
+}
+.day:hover{border-color:var(--accent); background:var(--accent-soft)}
+.day:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.day[aria-pressed="true"]{
+  background:var(--ground); border-color:var(--accent);
+  box-shadow:0 0 0 2px var(--accent-soft), 0 8px 20px var(--ring);
+}
+.day--pad{visibility:hidden; pointer-events:none}
+.day--none{cursor:default; background:var(--sunk); border-color:transparent}
+.day--none:hover{border-color:transparent; background:var(--sunk)}
+.day__num{
+  font-family:"Outfit",system-ui,sans-serif; font-weight:700; font-size:16px; line-height:1.3;
+  font-variant-numeric:tabular-nums; color:var(--ink);
+}
+.day--none .day__num{color:var(--faint); font-weight:600}
+.sun .day__num{color:var(--master)} .sat .day__num{color:var(--single)}
+.day--none.sun .day__num,.day--none.sat .day__num{opacity:.55}
+.day--today .day__num{
+  background:var(--accent); color:#ffffff; border-radius:999px;
+  min-width:27px; text-align:center; padding:1px 8px;
+}
+.pips{display:flex; flex-wrap:wrap; justify-content:center; gap:4px}
+.pip{width:7px; height:7px; border-radius:50%; background:var(--c)}
+.pip--off{background:transparent; box-shadow:inset 0 0 0 1.5px var(--faint)}
+.slots{display:none; width:100%; flex-direction:column; gap:4px}
+.slot{
+  font-family:"Outfit",system-ui,sans-serif; font-weight:700; font-size:11.5px; line-height:1;
+  color:var(--c); background:var(--surface);
+  background:color-mix(in srgb, var(--c) 11%, #ffffff);
+  border-radius:6px; padding:4px 5px; text-align:center;
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.slot--off{color:var(--faint); background:var(--ground); box-shadow:inset 0 0 0 1px var(--hair-2)}
+[data-cat="master"]{--c:var(--master)} [data-cat="single"]{--c:var(--single)}
+[data-cat="basic"]{--c:var(--basic)}   [data-cat="shoot"]{--c:var(--shoot)}
+[data-cat="vocal"]{--c:var(--vocal)}   [data-cat="kids"]{--c:var(--kids)}
+[data-cat="hiphop"]{--c:var(--hiphop)} [data-cat="contemp"]{--c:var(--contemp)}
+[data-cat="trial"]{--c:var(--trial)}
+
+/* ---------- day detail ---------- */
+.detail{margin-top:30px; padding-top:22px; border-top:1px solid var(--hair-2)}
+.detail__head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:15px}
+.detail__date{font-family:"Dela Gothic One",system-ui,sans-serif; font-size:22px; line-height:1.25; color:var(--ink)}
+.detail__meta{
+  font-family:"Outfit",system-ui,sans-serif; font-weight:600; font-size:12px;
+  letter-spacing:.1em; color:var(--faint);
+}
+.lsns{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px}
+.lsn{
+  display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+  padding:15px 17px 15px 15px; border-radius:14px;
+  background:var(--ground); border:1px solid var(--hair);
+  border-left:4px solid var(--c);
+  box-shadow:0 1px 2px var(--ring);
+}
+.lsn__time{
+  font-family:"Outfit",system-ui,sans-serif; font-weight:700; font-size:18px; line-height:1.1;
+  color:var(--c); font-variant-numeric:tabular-nums; white-space:nowrap; min-width:56px;
+}
+.lsn__body{flex:1 1 220px; min-width:0}
+.lsn__tag{
+  font-size:11.5px; font-weight:700; color:var(--c);
+  letter-spacing:.02em; display:block; margin-bottom:2px;
+}
+.lsn__song{
+  display:inline-block; font-size:17px; font-weight:700; color:var(--ink);
+  text-decoration:none; line-height:1.5; letter-spacing:.005em;
+  font-family:inherit; background:none; border:0; padding:0; text-align:left;
+}
+.lsn__song .bracket{color:var(--faint); font-weight:500}
+button.lsn__song,a.lsn__song{
+  cursor:pointer;
+  border-bottom:2px solid color-mix(in srgb, var(--c) 32%, #ffffff);
+}
+button.lsn__song:hover,a.lsn__song:hover{border-bottom-color:var(--c)}
+button.lsn__song:focus-visible,a.lsn__song:focus-visible{outline:2px solid var(--c); outline-offset:3px; border-radius:2px}
+button.lsn__song .play,a.lsn__song .play{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:17px; height:17px; margin-left:8px; border-radius:50%;
+  background:var(--c); color:#fff; font-size:7px; vertical-align:2px;
+  transition:transform .16s ease;
+}
+button.lsn__song[aria-expanded="true"] .play{transform:rotate(90deg)}
+.lsn--off .lsn__song{text-decoration:line-through; color:var(--soft)}
+
+.vid{flex:1 0 100%; margin:4px 0 0}
+.vid[hidden]{display:none}
+.vid__frame{
+  position:relative; width:100%; aspect-ratio:16/9;
+  border-radius:12px; overflow:hidden; background:var(--sunk);
+  border:1px solid var(--hair);
+}
+.vid__frame iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
+.vid__fall{
+  margin:8px 0 0; font-size:12px; color:var(--faint);
+}
+.vid__fall a{color:var(--accent); text-decoration:none; border-bottom:1px dotted var(--accent)}
+.vid__fall a:hover{color:var(--ink); border-bottom-color:var(--ink)}
+.vid__fall a:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:2px}
+.lsn__meta{
+  font-size:12px; color:var(--faint); margin-top:4px;
+  font-variant-numeric:tabular-nums;
+}
+.lsn__meta a{
+  color:var(--soft); text-decoration:none;
+  border-bottom:1px dotted var(--hair-2); padding-bottom:1px;
+  transition:color .14s, border-color .14s;
+}
+.lsn__meta a:hover{color:var(--accent); border-bottom-color:var(--accent)}
+.lsn__meta a:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:2px}
+.lsn__book{
+  flex:none; font-size:13px; font-weight:700; text-decoration:none; white-space:nowrap;
+  color:#ffffff; background:var(--accent); border-radius:999px; padding:9px 20px;
+  transition:background .14s;
+}
+.lsn__book:hover{background:var(--c)}
+.lsn__book:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+.lsn--off{opacity:.62}
+.empty{margin:0; font-size:14px; color:var(--faint)}
+
+/* ---------- class guide ---------- */
+.guide{margin-top:44px; padding-top:24px; border-top:1px solid var(--hair-2)}
+.guide__h{
+  margin:0 0 5px; font-family:"Dela Gothic One",system-ui,sans-serif;
+  font-weight:400; font-size:19px; line-height:1.35; color:var(--ink);
+}
+.guide__lead{margin:0 0 18px; font-size:13.5px; color:var(--soft)}
+.cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(268px,1fr)); gap:11px}
+.card{
+  font:inherit; text-align:left; cursor:pointer; color:var(--ink);
+  background:var(--ground); border:1px solid var(--hair); border-radius:14px;
+  border-top:4px solid var(--c); padding:16px 18px 18px;
+  display:flex; flex-direction:column; gap:5px;
+  transition:border-color .14s, background .14s, box-shadow .14s, transform .14s;
+}
+.card:hover{background:var(--surface); box-shadow:0 6px 18px var(--ring); transform:translateY(-2px)}
+.card:focus-visible{outline:2px solid var(--c); outline-offset:2px}
+.card__name{font-size:15.5px; font-weight:700; color:var(--ink); line-height:1.5}
+.card__when{
+  font-family:"Outfit",system-ui,sans-serif; font-weight:700; font-size:11.5px;
+  letter-spacing:.06em; color:var(--c); font-variant-numeric:tabular-nums;
+}
+.card__desc{margin:0; font-size:13px; color:var(--soft); line-height:1.8}
+.card__only{margin-top:3px; font-size:11.5px; font-weight:700; color:var(--accent)}
+
+/* ---------- notes / cta ---------- */
+.notes{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(232px,1fr)); gap:1px;
+  margin-top:38px; background:var(--hair); border:1px solid var(--hair); border-radius:14px; overflow:hidden;
+}
+.note{padding:19px 21px 21px; background:var(--ground)}
+.note h2{
+  margin:0 0 8px; font-size:12px; font-weight:700; letter-spacing:.1em; color:var(--ink);
+  display:flex; align-items:center; gap:8px;
+}
+.note h2::before{content:""; width:14px; height:3px; border-radius:2px; background:var(--c)}
+.note--a{--c:var(--basic)} .note--b{--c:var(--shoot)} .note--c{--c:var(--vocal)}
+.card[hidden],.chip[hidden]{display:none!important}
+.note p{margin:0; font-size:13.5px; color:var(--soft); line-height:1.85}
+.note strong{color:var(--ink); font-weight:700}
+.cta{
+  margin-top:14px; padding:24px 26px; border-radius:14px;
+  background:var(--accent-soft); border:1px solid var(--hair-2);
+  display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px;
+}
+.cta p{margin:0; flex:1 1 250px; font-size:13.5px; color:var(--soft); line-height:1.8}
+.cta a{
+  font-family:"Outfit",system-ui,sans-serif; font-weight:700; font-size:15px; letter-spacing:.06em;
+  text-decoration:none; color:#ffffff; background:var(--accent);
+  padding:14px 32px; border-radius:999px; transition:opacity .14s;
+}
+.cta a:hover{opacity:.88}
+.cta a:focus-visible{outline:2px solid var(--ink); outline-offset:3px}
+.foot{margin:0; font-size:12px; color:var(--faint)}
+
+@media (min-width:660px){
+  .wrap{padding:0 24px 104px}
+  .grid,.dows{gap:8px}
+  .day{min-height:120px; padding:10px 8px 12px; align-items:stretch}
+  .day__num{font-size:18px; align-self:center}
+  .pips{display:none}
+  .slots{display:flex}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="mast__brand">
+      <a class="brandlink mast__logo" href="https://www.tsdancecompany.com" target="_blank" rel="noopener" aria-label="TSダンスカンパニー公式サイト"><svg class="brandmark" viewBox="0 0 609 168" width="609" height="168" preserveAspectRatio="xMinYMid meet" style="display:block;width:100%;height:auto" role="img" aria-label="TS Dance Company" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" fill-rule="evenodd" d="M607.5,102.8 597.2,102.8 596.5,103.2 596.0,104.5 596.0,105.5 595.0,107.8 595.0,109.0 594.0,111.2 594.0,112.2 593.0,114.5 593.0,115.8 591.0,121.2 591.0,122.5 590.0,124.8 590.0,126.0 589.0,128.8 589.0,130.0 588.2,131.8 588.0,134.0 586.8,136.8 586.2,136.8 585.8,136.0 585.5,133.5 584.8,132.0 584.5,130.0 583.8,128.8 583.5,126.8 582.8,125.5 582.8,124.2 581.8,122.5 581.8,121.5 580.8,119.5 580.8,118.5 580.0,117.2 579.5,115.0 578.8,113.8 578.8,112.8 577.8,110.8 577.8,109.8 577.0,108.5 576.8,106.8 576.0,105.5 575.5,103.2 574.8,102.8 564.0,102.8 563.5,103.0 564.2,105.8 565.0,106.8 565.0,107.8 566.0,109.2 566.0,110.2 566.8,111.2 567.0,112.8 567.8,113.8 568.0,115.2 569.0,117.0 569.0,117.8 570.0,119.5 570.0,120.2 571.0,122.0 571.0,122.8 572.0,124.5 572.0,125.2 574.0,129.5 574.2,131.0 575.0,132.0 575.0,132.8 575.8,134.0 576.0,135.5 577.0,137.0 577.0,138.0 577.8,139.0 578.0,140.5 578.8,141.5 579.0,143.0 581.0,147.2 581.0,149.2 580.0,151.2 580.0,152.0 578.8,154.2 577.5,155.8 576.2,156.8 573.0,158.0 570.5,158.0 569.0,157.5 568.2,158.0 567.8,160.8 567.0,162.5 566.8,165.0 566.2,165.8 566.5,166.5 569.8,167.0 572.0,167.8 576.2,166.8 578.8,166.5 581.0,165.5 583.5,163.8 587.5,159.2 588.8,157.0 588.8,156.5 589.8,155.2 589.8,154.5 590.8,153.0 590.8,152.2 591.8,150.5 591.8,149.5 592.8,147.8 592.8,146.8 593.8,144.8 593.8,143.8 594.5,142.5 595.0,140.2 595.8,139.0 595.8,138.0 596.5,136.8 596.8,135.0 597.5,133.8 598.0,131.5 598.8,130.2 598.8,129.2 599.5,128.0 600.0,125.8 600.8,124.5 600.8,123.5 601.5,122.2 601.8,120.5 602.5,119.2 603.0,117.0 603.8,115.8 603.8,114.8 604.5,113.5 605.0,111.2 605.8,110.0 605.8,109.0 606.5,107.8 606.8,106.2 607.8,104.0ZM550.5,104.2 546.2,102.0 544.5,102.0 544.2,101.8 537.0,102.0 535.0,103.0 534.2,103.0 533.0,104.0 532.5,104.0 526.5,108.8 525.8,108.0 525.5,103.5 524.5,102.8 516.2,102.8 515.5,103.2 515.5,148.2 516.0,148.8 527.0,148.8 527.5,148.2 527.2,147.2 527.5,146.8 527.5,118.5 527.2,117.5 528.0,116.2 531.0,113.8 531.8,113.5 532.5,112.8 535.0,111.8 539.0,111.8 541.0,112.8 542.8,114.8 543.8,118.2 543.8,146.5 544.0,146.8 543.8,148.2 544.2,148.8 555.5,148.8 555.8,148.5 555.8,117.2 555.5,117.0 555.5,115.0 555.0,114.0 554.8,111.5 553.8,109.5 553.8,108.8 552.8,107.5 552.5,106.5ZM446.0,103.2 444.8,103.0 442.8,102.0 441.2,102.0 441.0,101.8 434.0,102.0 432.0,103.0 430.8,103.2 428.2,105.0 427.8,105.0 424.8,107.2 424.0,107.0 423.5,103.5 422.5,102.8 414.2,102.8 413.5,103.2 413.5,166.0 414.0,166.5 425.0,166.5 425.5,165.8 425.5,152.5 425.2,152.2 425.2,148.8 425.0,148.5 425.0,145.8 425.2,145.5 426.8,146.0 427.0,146.5 430.2,148.5 431.5,148.8 432.8,149.5 433.8,149.8 439.8,149.8 442.2,148.8 443.0,148.8 445.5,147.5 448.2,145.5 451.8,141.5 453.5,138.5 453.8,137.2 454.8,135.5 454.8,134.2 455.8,131.8 456.0,121.0 455.8,120.8 455.5,117.0 455.0,116.2 454.8,114.2 453.8,112.5 453.8,111.8 451.8,108.2 449.8,106.0ZM432.8,111.5 438.0,111.8 439.8,112.8 442.0,115.2 442.0,115.8 442.8,116.8 444.0,122.2 444.0,128.0 442.8,133.5 441.0,136.5 438.8,138.8 436.2,140.0 431.5,140.0 428.8,139.0 427.5,138.0 427.0,138.0 425.5,136.5 425.2,135.8 425.5,135.5 425.5,117.2 425.2,117.0 426.0,115.5 428.0,113.8 431.5,111.8ZM333.8,103.5 333.8,146.8 334.0,147.0 333.8,148.2 334.2,148.8 345.2,148.8 345.8,148.2 345.8,118.0 345.5,117.8 345.8,117.0 348.2,114.5 350.2,113.0 353.0,111.8 356.5,111.8 358.5,112.8 360.0,114.5 361.0,117.0 361.0,120.8 361.2,121.0 361.2,147.5 361.0,148.2 361.5,148.8 372.8,148.8 373.2,148.0 373.0,147.8 373.0,117.5 373.8,116.2 378.2,112.8 380.8,111.8 384.0,111.8 386.0,112.8 388.0,115.2 388.0,116.2 388.8,118.8 388.8,148.2 389.2,148.8 400.5,148.8 400.8,148.5 400.8,118.8 400.5,118.5 400.5,115.5 400.0,114.5 399.8,111.8 399.0,110.5 398.5,108.5 397.8,107.8 397.8,107.2 396.8,105.8 393.5,103.0 392.2,102.8 391.0,102.0 389.5,102.0 389.2,101.8 382.2,102.0 381.0,102.8 379.2,103.2 378.5,104.0 378.0,104.0 374.2,107.0 372.5,109.0 371.2,109.0 370.5,107.2 367.5,104.0 363.8,102.0 362.0,102.0 361.8,101.8 354.5,102.0 352.8,103.0 352.0,103.0 351.2,103.8 350.5,104.0 345.0,108.5 344.5,108.5 344.0,108.0 343.5,103.0 343.0,102.8 334.2,102.8ZM296.2,102.0 294.0,103.0 293.0,103.0 289.0,105.2 285.0,108.8 282.2,112.5 282.0,113.5 281.0,115.0 281.0,115.8 280.0,118.0 280.0,119.2 279.2,121.8 279.2,124.8 279.0,125.0 279.2,129.8 280.0,132.2 280.0,133.8 282.2,139.0 285.0,142.8 288.2,145.8 291.0,147.5 293.8,148.8 294.8,148.8 297.5,149.8 305.0,149.8 307.8,148.8 308.8,148.8 310.2,147.8 311.5,147.5 314.2,145.8 317.8,142.5 320.5,138.5 320.8,137.5 321.8,136.0 321.8,135.0 322.8,132.8 322.8,130.8 323.2,129.0 323.5,125.5 323.2,125.2 323.2,122.5 322.8,120.8 322.8,118.8 321.8,116.5 321.8,115.5 318.8,110.2 315.8,107.0 313.5,105.2 309.5,103.0 308.5,103.0 306.2,102.0 304.5,102.0 304.2,101.8ZM300.2,111.2 302.2,111.2 304.8,111.8 307.5,113.8 308.8,115.2 309.0,116.2 310.0,117.8 310.0,118.8 310.5,119.5 311.0,121.5 311.0,130.2 310.0,133.0 310.0,133.8 309.0,135.2 309.0,135.8 307.8,137.5 306.0,139.0 305.5,139.0 304.0,140.0 301.8,140.0 301.5,140.2 298.8,140.0 296.5,139.0 293.8,136.2 293.8,135.8 292.8,134.5 292.8,133.8 291.8,131.5 291.5,127.0 291.2,126.8 291.8,120.0 292.5,118.5 292.8,117.0 293.5,116.2 293.8,115.2 297.2,112.0ZM467.0,107.0 466.5,107.5 466.5,108.2 470.2,115.0 471.8,114.8 472.8,114.0 477.8,111.8 479.0,111.8 481.5,111.0 484.5,111.0 487.2,111.8 488.2,112.5 490.0,114.5 491.0,117.0 491.0,118.8 490.2,119.5 487.2,119.8 487.0,120.0 484.8,120.0 481.5,121.0 480.0,121.0 478.5,121.8 476.8,122.0 474.8,123.0 474.0,123.0 470.0,125.2 467.0,128.2 465.0,131.8 465.0,133.0 464.5,134.8 464.5,138.0 465.0,139.5 465.0,141.0 466.0,142.8 466.0,143.2 468.2,146.2 471.2,148.5 473.2,149.0 474.8,149.8 481.2,149.8 483.8,148.8 484.5,148.8 488.5,146.5 490.5,144.8 491.5,144.2 492.2,144.2 492.8,144.8 493.0,148.2 493.5,148.8 502.5,148.8 503.0,148.2 503.0,121.0 502.8,120.8 502.8,116.2 501.8,113.2 501.8,112.2 500.8,110.5 500.8,109.8 498.5,106.5 497.2,105.2 493.8,103.0 493.0,103.0 490.8,102.0 485.8,101.8 485.2,101.5 485.0,101.8 479.2,102.0 476.8,103.0 475.5,103.0 473.8,104.0 473.0,104.0 471.5,105.0 470.8,105.0 469.8,105.8 468.8,106.0 468.0,106.8ZM490.5,126.8 491.0,127.2 491.0,136.0 489.2,137.8 486.0,140.0 485.0,140.0 483.0,140.8 481.0,140.8 478.5,140.0 476.5,138.2 475.8,136.8 475.8,134.2 476.8,132.2 478.0,130.8 480.5,129.0 481.8,128.8 483.8,127.8 485.0,127.8 488.2,126.8ZM248.8,87.0 242.5,89.0 238.5,91.2 236.2,93.0 233.0,96.2 230.2,100.0 229.0,102.2 229.0,103.0 228.0,104.5 226.0,112.0 226.0,116.2 225.8,116.5 226.0,124.8 227.0,128.5 227.0,129.8 227.8,131.2 228.0,132.8 229.0,134.2 229.0,135.0 230.0,136.2 230.0,136.8 230.8,137.5 231.2,138.8 233.8,141.8 236.8,144.5 237.5,144.8 239.8,146.5 245.0,148.8 246.0,148.8 249.2,149.8 257.8,149.8 260.8,148.8 262.0,148.8 263.0,148.0 264.2,147.8 265.2,147.0 266.2,146.8 269.5,144.5 272.8,141.2 272.8,140.8 267.0,134.0 266.0,134.0 265.2,135.0 261.5,137.8 258.8,139.0 257.5,139.0 256.0,139.5 252.0,139.5 251.8,139.2 249.2,139.0 246.5,137.8 244.2,136.0 242.8,134.5 241.0,132.0 238.8,126.8 238.8,125.0 238.0,122.2 238.0,118.8 237.8,118.5 238.0,117.8 238.0,114.2 238.8,111.5 238.8,110.0 241.0,104.8 242.8,102.2 246.5,99.0 247.5,98.8 249.0,97.8 254.0,96.8 256.8,97.0 258.5,97.8 260.0,98.0 261.8,99.0 262.0,99.5 263.2,100.0 265.0,101.8 265.8,101.8 271.8,94.5 270.5,93.0 268.2,91.2 262.5,88.0 261.5,88.0 259.0,87.0 256.5,87.0 256.2,86.8ZM446.0,21.0 440.8,23.2 437.0,26.0 434.2,29.0 432.0,32.5 432.0,33.2 431.0,34.8 431.0,35.8 430.2,37.0 430.0,39.8 429.5,41.5 429.2,45.2 429.5,45.5 429.5,48.2 429.8,48.5 430.2,52.8 431.0,54.0 431.0,55.0 432.0,56.8 432.0,57.2 435.0,61.5 438.5,64.8 441.8,66.8 442.5,66.8 443.5,67.5 445.2,67.8 448.2,68.8 456.2,68.8 459.5,67.8 460.5,67.8 462.2,66.8 463.0,66.8 465.8,65.5 468.0,63.8 467.5,62.2 464.5,57.0 463.2,57.0 462.5,57.8 461.2,58.0 459.8,59.0 458.5,59.0 456.8,59.8 451.2,59.8 450.5,59.2 448.8,59.0 445.0,56.8 442.8,54.0 442.8,53.5 441.8,52.0 441.8,51.0 441.0,48.5 441.5,48.0 469.0,48.0 469.8,47.5 469.8,45.2 470.0,45.0 470.0,40.5 469.8,40.2 469.8,37.0 468.8,34.2 468.8,33.0 468.0,32.0 467.5,30.2 465.5,27.0 462.8,24.2 461.0,23.0 456.0,21.0 454.2,21.0 454.0,20.8ZM440.8,39.0 441.5,37.5 441.8,36.0 443.8,33.0 446.5,30.8 449.2,29.8 453.0,29.8 455.8,30.8 458.0,33.0 459.0,34.5 460.0,38.5 460.0,39.5 459.0,40.2 441.5,40.2ZM404.0,21.0 401.8,22.0 400.8,22.0 396.2,24.2 394.0,26.0 391.0,29.0 389.0,31.8 389.0,32.2 388.0,33.8 387.8,35.0 387.2,35.5 386.0,40.8 386.0,49.0 386.2,49.2 386.2,50.5 387.0,52.5 387.2,54.5 387.8,55.0 388.0,56.2 389.0,57.8 389.2,58.8 391.0,61.2 394.2,64.5 398.0,66.8 398.5,66.8 400.2,67.8 401.2,67.8 403.0,68.5 404.2,68.8 412.0,68.8 415.0,67.8 416.0,67.8 417.8,66.8 418.5,66.8 421.8,64.8 423.0,63.5 423.0,62.8 419.8,57.2 418.5,55.8 417.8,56.0 415.5,57.8 412.8,59.0 410.5,59.0 410.2,59.2 406.8,59.0 403.0,57.0 401.0,55.0 400.8,54.2 399.8,53.2 399.8,52.5 398.8,50.8 398.8,49.5 398.0,47.0 398.0,42.8 398.8,40.0 398.8,38.8 400.0,36.0 401.5,34.0 404.0,31.8 404.5,31.8 406.0,30.8 411.0,30.2 413.2,30.8 414.2,31.5 415.2,31.8 416.2,32.8 417.5,32.8 422.2,26.2 422.5,25.2 421.8,25.0 419.5,23.2 418.0,22.8 417.2,22.0 416.5,22.0 414.2,21.0 412.5,21.0 412.2,20.8ZM370.8,23.2 369.0,22.0 368.2,22.0 366.5,21.0 364.8,21.0 364.5,20.8 357.2,21.0 355.2,22.0 354.5,22.0 351.0,24.2 347.5,27.2 346.5,27.5 346.0,26.8 345.5,22.0 345.0,21.8 336.2,21.8 335.8,22.5 335.8,65.8 336.0,66.0 335.8,67.2 336.2,67.8 347.2,67.8 347.8,67.2 347.8,37.0 347.5,36.8 347.8,36.0 351.2,32.8 352.0,32.5 352.8,31.8 355.5,30.8 359.2,30.8 361.2,31.8 362.8,33.2 363.8,35.8 364.0,37.0 364.0,67.5 364.2,67.8 375.5,67.8 376.0,67.2 375.8,66.2 376.0,65.5 376.0,39.8 375.8,39.5 375.8,34.0 374.8,30.8 374.8,29.8 373.8,27.2 372.8,26.0 372.8,25.5ZM287.0,26.0 286.5,26.5 286.5,27.2 290.2,34.0 291.8,33.8 292.8,33.0 297.8,30.8 299.0,30.8 301.5,30.0 304.5,30.0 307.2,30.8 308.2,31.5 310.0,33.5 311.0,36.0 311.0,37.8 310.2,38.5 307.2,38.8 307.0,39.0 304.8,39.0 301.5,40.0 300.0,40.0 298.5,40.8 296.8,41.0 294.8,42.0 294.0,42.0 290.0,44.2 287.0,47.2 285.0,50.8 285.0,52.0 284.5,53.8 284.5,57.0 285.0,58.5 285.0,60.0 286.0,61.8 286.0,62.2 288.2,65.2 291.2,67.5 293.2,68.0 294.8,68.8 301.2,68.8 303.8,67.8 304.5,67.8 308.5,65.5 310.5,63.8 311.5,63.2 312.2,63.2 312.8,63.8 313.0,67.2 313.5,67.8 322.5,67.8 323.0,67.2 323.0,40.0 322.8,39.8 322.8,35.2 321.8,32.2 321.8,31.2 320.8,29.5 320.8,28.8 318.5,25.5 317.2,24.2 313.8,22.0 313.0,22.0 310.8,21.0 305.8,20.8 305.2,20.5 305.0,20.8 299.2,21.0 296.8,22.0 295.5,22.0 293.8,23.0 293.0,23.0 291.5,24.0 290.8,24.0 289.8,24.8 288.8,25.0 288.0,25.8ZM310.5,45.8 311.0,46.2 311.0,55.0 309.2,56.8 306.0,59.0 305.0,59.0 303.0,59.8 301.0,59.8 298.5,59.0 296.5,57.2 295.8,55.8 295.8,53.2 296.8,51.2 298.0,49.8 300.5,48.0 301.8,47.8 303.8,46.8 305.0,46.8 308.2,45.8ZM229.0,7.0 228.8,7.5 228.8,67.2 229.2,67.8 250.0,67.8 254.2,66.8 255.8,66.8 257.2,66.0 258.8,65.8 264.5,62.8 267.5,60.2 271.5,55.0 273.8,50.2 273.8,49.0 274.8,46.5 274.8,44.5 275.5,41.5 275.5,32.5 274.8,29.8 274.8,27.5 274.0,26.0 273.8,24.0 271.5,19.2 270.8,18.5 270.8,18.0 269.5,16.2 265.2,12.2 261.5,10.0 257.0,8.2 254.8,8.0 251.0,7.0ZM241.5,16.2 250.2,16.8 252.8,17.8 253.5,17.8 255.8,19.0 258.5,21.2 260.8,24.2 262.0,27.0 262.0,28.0 263.0,30.8 263.0,33.8 263.2,34.0 263.0,43.5 262.0,46.2 261.8,48.0 261.2,48.5 260.8,50.0 259.0,52.5 256.2,55.0 252.5,57.0 248.8,58.0 241.2,58.0 240.8,57.5 240.8,17.0ZM0.0,3.5 0.0,27.0 1.2,27.0 1.5,27.2 2.2,27.0 37.5,27.0 37.8,27.2 39.5,27.0 40.8,27.8 40.8,147.2 41.2,147.8 69.0,147.8 69.5,147.5 69.5,28.0 70.5,27.0 71.5,27.2 72.2,27.0 108.2,27.0 108.5,27.2 110.2,27.0 110.5,26.8 110.5,3.8 109.8,3.2 1.0,3.2ZM170.8,1.2 163.8,1.0 163.5,0.8 150.8,1.2 149.5,1.8 145.8,2.2 144.0,3.0 143.0,3.0 141.5,3.8 139.2,4.2 138.8,4.8 135.2,6.0 134.2,6.8 133.2,7.0 132.5,7.8 131.5,8.0 124.2,13.2 120.2,17.2 117.0,21.5 117.0,22.0 115.2,24.5 115.0,25.5 114.0,27.0 114.0,27.8 113.2,28.8 113.0,30.5 112.0,32.8 112.0,34.2 111.2,36.8 111.0,46.2 112.0,51.0 112.0,52.5 113.0,54.8 113.0,55.8 114.0,57.5 114.0,58.2 114.8,59.2 115.0,60.2 115.8,61.0 117.2,63.8 119.8,67.0 124.5,71.8 130.0,75.8 130.5,75.8 131.2,76.5 132.5,77.0 133.2,77.8 134.2,78.0 135.0,78.8 135.5,78.8 137.0,79.8 137.8,79.8 139.0,80.8 139.8,80.8 141.2,81.8 142.0,81.8 143.8,82.8 144.5,82.8 146.0,83.8 146.8,83.8 148.5,84.8 149.8,85.0 150.8,85.8 151.5,85.8 152.5,86.5 153.8,86.8 155.5,87.8 156.2,87.8 157.2,88.5 158.5,88.8 160.2,89.8 161.0,89.8 162.0,90.5 163.2,90.8 164.8,91.8 165.5,91.8 169.0,93.8 169.8,93.8 171.0,94.8 171.5,94.8 173.8,96.0 176.5,98.0 178.0,99.5 179.8,101.8 181.0,104.8 181.2,111.2 181.0,111.5 181.0,113.2 179.8,116.2 178.0,118.8 175.8,121.0 173.2,122.8 170.5,124.0 169.5,124.0 167.0,125.0 165.2,125.0 161.8,125.8 155.0,125.8 151.5,125.0 149.5,125.0 147.8,124.2 145.8,124.0 144.2,123.2 142.0,122.8 141.5,122.2 140.0,122.0 139.0,121.2 138.0,121.0 134.5,119.0 134.0,119.0 133.2,118.2 132.0,117.8 131.2,117.0 130.8,117.0 128.2,115.0 127.5,114.8 122.5,110.8 122.2,110.2 121.2,110.0 109.0,124.5 107.0,127.2 105.2,129.0 105.2,129.8 107.2,131.8 112.2,135.8 116.2,138.5 117.5,139.0 118.2,139.8 118.8,139.8 119.5,140.5 121.0,141.0 121.8,141.8 122.2,141.8 123.8,142.8 124.5,142.8 126.0,143.8 126.8,143.8 128.2,144.8 129.0,144.8 130.8,145.8 131.8,145.8 133.8,146.8 134.8,146.8 136.0,147.5 139.0,148.0 140.8,148.8 142.5,148.8 146.0,149.8 148.8,149.8 149.0,150.0 150.8,150.0 153.0,150.5 162.5,150.5 162.8,150.2 164.8,150.2 167.2,149.8 169.8,149.8 173.2,148.8 175.8,148.5 177.2,147.8 178.5,147.8 179.8,147.0 181.2,146.8 183.0,145.8 183.8,145.8 184.8,145.0 187.8,143.8 189.0,142.8 189.5,142.8 190.2,142.0 191.5,141.5 195.5,138.5 199.8,134.5 202.5,131.2 206.8,124.2 206.8,123.8 207.8,122.0 207.8,121.2 208.8,119.5 208.8,118.5 209.8,116.0 209.8,114.2 210.5,111.5 210.5,109.0 210.8,108.8 210.5,101.5 209.8,98.5 209.8,96.5 209.0,94.8 208.8,92.8 206.5,87.5 204.5,84.2 201.8,81.0 197.5,77.0 194.0,74.2 191.2,72.8 190.5,72.0 190.0,72.0 189.2,71.2 188.2,71.0 187.0,70.0 186.2,70.0 185.0,69.0 184.2,69.0 182.8,68.0 182.0,68.0 181.0,67.2 179.0,66.8 178.5,66.2 177.2,66.0 175.8,65.0 175.0,65.0 173.2,64.0 172.5,64.0 171.0,63.0 170.2,63.0 168.5,62.0 167.8,62.0 166.2,61.0 165.5,61.0 163.8,60.0 163.0,60.0 161.5,59.0 160.8,59.0 159.8,58.2 157.8,57.8 156.8,57.0 156.0,57.0 154.5,56.0 153.8,56.0 152.2,55.0 151.5,55.0 151.0,54.5 149.5,54.0 148.8,53.2 146.0,51.8 144.2,50.2 141.8,47.5 140.8,45.8 139.8,41.2 140.0,37.8 140.8,36.0 140.8,35.0 142.5,32.2 146.2,28.8 147.2,28.5 148.0,27.8 148.5,27.8 150.2,26.8 151.2,26.8 154.0,25.8 158.8,25.5 159.0,25.2 163.5,25.2 163.8,25.5 169.0,25.8 172.0,26.8 173.2,26.8 175.2,27.8 176.0,27.8 178.5,28.8 180.0,29.8 180.8,29.8 181.5,30.5 182.5,30.8 183.2,31.5 184.2,31.8 185.0,32.5 187.2,33.8 191.0,36.8 191.8,36.8 205.8,19.8 205.8,18.8 201.8,15.0 196.5,11.0 196.0,11.0 195.2,10.2 191.8,8.2 184.8,5.0 183.2,4.8 182.8,4.2 181.0,4.0 178.8,3.0 177.5,3.0 175.0,2.0 173.2,2.0Z"/></svg></a>
+      <p class="mast__kicker">LESSON CALENDAR</p>
+    </div>
+    <div class="mast__row">
+      <div class="mast__num" id="mnum">1<span>0</span></div>
+      <div class="mast__side">
+        <h1 id="mtitle">2026年10月のレッスン</h1>
+        <p class="mast__meta">高田馬場 BASS ON TOP ／ 新富町スタジオポップコーン<br>日付を選ぶと、その日のレッスンが見られます</p>
+        <div class="mnav" role="group" aria-label="月を切り替える">
+          <button type="button" class="mnav__btn" id="mprev">◀ 前の月</button>
+          <span class="mnav__now" id="mnow"></span>
+          <button type="button" class="mnav__btn" id="mnext">次の月 ▶</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="controls" role="group" aria-label="クラスで絞り込む">
+    <button class="chip all" data-cat="all" aria-pressed="true"><span class="dot"></span>すべて</button>
+    <button class="chip m" data-cat="master" aria-pressed="true"><span class="dot"></span>マスター</button>
+    <button class="chip s" data-cat="single" aria-pressed="true"><span class="dot"></span>単発</button>
+    <button class="chip b" data-cat="basic" aria-pressed="true"><span class="dot"></span>基礎</button>
+    <button class="chip p" data-cat="shoot" aria-pressed="true"><span class="dot"></span>シューティング</button>
+    <button class="chip v" data-cat="vocal" aria-pressed="true"><span class="dot"></span>ボーカル</button>
+    <button class="chip h" data-cat="hiphop" aria-pressed="true"><span class="dot"></span>HIPHOP</button>
+    <button class="chip c" data-cat="contemp" aria-pressed="true"><span class="dot"></span>コンテンポラリー</button>
+    <button class="chip t" data-cat="trial" aria-pressed="true"><span class="dot"></span>新講師おためし</button>
+    <button class="chip k" data-cat="kids" aria-pressed="true"><span class="dot"></span>キッズ・ジュニア・ハイスクール</button>
+  </div>
+
+  <div class="cal">
+    <div class="dows" aria-hidden="true"><span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <section class="detail" id="detail" aria-live="polite"></section>
+
+  <section class="guide">
+    <h2 class="guide__h">クラスの種類</h2>
+    <p class="guide__lead">クラスを選ぶと、カレンダーがそのクラスだけの表示に切り替わります。</p>
+    <div class="cards">
+      <button type="button" class="card" data-only="master" style="--c:var(--master)">
+        <span class="card__when"></span>
+        <span class="card__name">マスタークラス</span>
+        <p class="card__desc"></p>
+        <span class="card__only">このクラスだけ見る →</span>
+      </button>
+      <button type="button" class="card" data-only="single" style="--c:var(--single)">
+        <span class="card__when"></span>
+        <span class="card__name">単発クラス</span>
+        <p class="card__desc"></p>
+        <span class="card__only">このクラスだけ見る →</span>
+      </button>
+      <button type="button" class="card" data-only="basic" style="--c:var(--basic)">
+        <span class="card__when"></span>
+        <span class="card__name">基礎クラス</span>
+        <p class="card__desc"></p>
+        <span class="card__only">このクラスだけ見る →</span>
+      </button>
+      <button type="button" class="card" data-only="shoot" style="--c:var(--shoot)">
+        <span class="card__when"></span>
+        <span class="card__name">K-POPシューティング（撮影）クラス</span>
+        <p class="card__desc"></p>
+        <span class="card__only">このクラスだけ見る →</span>
+      </button>
+      <button type="button" class="card" data-only="hiphop" style="--c:var(--hiphop)">
+        <span class="card__when"></span>
+        <span class="card__name">HIPHOPクラス</span>
+        <p class="card__desc"></p>
+        <span class="card__only">このクラスだけ見る →</span>
+      </button>
+      <button type="button" class="card" data-only="contemp" style="--c:var(--contemp)">
+        <span class="card__when"></span>
+        <span class="card__name">コンテンポラリークラス</span>
+        <p class="card__desc"></p>
+        <span class="card__only">このクラスだけ見る →</span>
+      </button>
+      <button type="button" class="card" data-only="trial" style="--c:var(--trial)">
+        <span class="card__when"></span>
+        <span class="card__name">新講師おためしクラス</span>
+        <p class="card__desc"></p>
+        <span class="card__only">このクラスだけ見る →</span>
+      </button>
+      <button type="button" class="card" data-only="vocal" style="--c:var(--vocal)">
+        <span class="card__when"></span>
+        <span class="card__name">K-POPボーカルクラス</span>
+        <p class="card__desc"></p>
+        <span class="card__only">このクラスだけ見る →</span>
+      </button>
+      <button type="button" class="card" data-only="kids" style="--c:var(--kids)">
+        <span class="card__when"></span>
+        <span class="card__name">キッズ・ジュニア・ハイスクールクラス</span>
+        <p class="card__desc"></p>
+        <span class="card__only">このクラスだけ見る →</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div class="note note--a">
+      <h2>まずは体験から</h2>
+      <p>体験レッスン <strong>¥1,500</strong>、見学だけでもOK。オープンクラス（マスター・単発・基礎）はビジターチケット、または月2〜8回・受け放題のお月謝チケットで通えます。</p>
+    </div>
+    <div class="note note--b">
+      <h2>予約は3日前まで</h2>
+      <p>単発・基礎クラスは<strong>開催3日前まで</strong>にご予約がないと休講になることがあります。気になるクラスはお早めに。</p>
+    </div>
+    <div class="note note--c">
+      <h2 id="chgH"></h2>
+      <p id="chgP"></p>
+    </div>
+  </section>
+
+  <div class="cta">
+    <p>曲名をタップするとダンス動画が開きます。受けたいクラスが決まったら、そのまま予約ページへ。</p>
+    <a href="https://www.tsdancecompany.com/booking" target="_blank" rel="noopener">予約する</a>
+  </div>
+  <div class="foot__brand">
+    <a class="brandlink foot__logo" href="https://www.tsdancecompany.com" target="_blank" rel="noopener" aria-label="TSダンスカンパニー公式サイト"><svg class="brandmark" viewBox="0 0 609 168" width="609" height="168" preserveAspectRatio="xMinYMid meet" style="display:block;width:100%;height:auto" role="img" aria-label="TS Dance Company" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" fill-rule="evenodd" d="M607.5,102.8 597.2,102.8 596.5,103.2 596.0,104.5 596.0,105.5 595.0,107.8 595.0,109.0 594.0,111.2 594.0,112.2 593.0,114.5 593.0,115.8 591.0,121.2 591.0,122.5 590.0,124.8 590.0,126.0 589.0,128.8 589.0,130.0 588.2,131.8 588.0,134.0 586.8,136.8 586.2,136.8 585.8,136.0 585.5,133.5 584.8,132.0 584.5,130.0 583.8,128.8 583.5,126.8 582.8,125.5 582.8,124.2 581.8,122.5 581.8,121.5 580.8,119.5 580.8,118.5 580.0,117.2 579.5,115.0 578.8,113.8 578.8,112.8 577.8,110.8 577.8,109.8 577.0,108.5 576.8,106.8 576.0,105.5 575.5,103.2 574.8,102.8 564.0,102.8 563.5,103.0 564.2,105.8 565.0,106.8 565.0,107.8 566.0,109.2 566.0,110.2 566.8,111.2 567.0,112.8 567.8,113.8 568.0,115.2 569.0,117.0 569.0,117.8 570.0,119.5 570.0,120.2 571.0,122.0 571.0,122.8 572.0,124.5 572.0,125.2 574.0,129.5 574.2,131.0 575.0,132.0 575.0,132.8 575.8,134.0 576.0,135.5 577.0,137.0 577.0,138.0 577.8,139.0 578.0,140.5 578.8,141.5 579.0,143.0 581.0,147.2 581.0,149.2 580.0,151.2 580.0,152.0 578.8,154.2 577.5,155.8 576.2,156.8 573.0,158.0 570.5,158.0 569.0,157.5 568.2,158.0 567.8,160.8 567.0,162.5 566.8,165.0 566.2,165.8 566.5,166.5 569.8,167.0 572.0,167.8 576.2,166.8 578.8,166.5 581.0,165.5 583.5,163.8 587.5,159.2 588.8,157.0 588.8,156.5 589.8,155.2 589.8,154.5 590.8,153.0 590.8,152.2 591.8,150.5 591.8,149.5 592.8,147.8 592.8,146.8 593.8,144.8 593.8,143.8 594.5,142.5 595.0,140.2 595.8,139.0 595.8,138.0 596.5,136.8 596.8,135.0 597.5,133.8 598.0,131.5 598.8,130.2 598.8,129.2 599.5,128.0 600.0,125.8 600.8,124.5 600.8,123.5 601.5,122.2 601.8,120.5 602.5,119.2 603.0,117.0 603.8,115.8 603.8,114.8 604.5,113.5 605.0,111.2 605.8,110.0 605.8,109.0 606.5,107.8 606.8,106.2 607.8,104.0ZM550.5,104.2 546.2,102.0 544.5,102.0 544.2,101.8 537.0,102.0 535.0,103.0 534.2,103.0 533.0,104.0 532.5,104.0 526.5,108.8 525.8,108.0 525.5,103.5 524.5,102.8 516.2,102.8 515.5,103.2 515.5,148.2 516.0,148.8 527.0,148.8 527.5,148.2 527.2,147.2 527.5,146.8 527.5,118.5 527.2,117.5 528.0,116.2 531.0,113.8 531.8,113.5 532.5,112.8 535.0,111.8 539.0,111.8 541.0,112.8 542.8,114.8 543.8,118.2 543.8,146.5 544.0,146.8 543.8,148.2 544.2,148.8 555.5,148.8 555.8,148.5 555.8,117.2 555.5,117.0 555.5,115.0 555.0,114.0 554.8,111.5 553.8,109.5 553.8,108.8 552.8,107.5 552.5,106.5ZM446.0,103.2 444.8,103.0 442.8,102.0 441.2,102.0 441.0,101.8 434.0,102.0 432.0,103.0 430.8,103.2 428.2,105.0 427.8,105.0 424.8,107.2 424.0,107.0 423.5,103.5 422.5,102.8 414.2,102.8 413.5,103.2 413.5,166.0 414.0,166.5 425.0,166.5 425.5,165.8 425.5,152.5 425.2,152.2 425.2,148.8 425.0,148.5 425.0,145.8 425.2,145.5 426.8,146.0 427.0,146.5 430.2,148.5 431.5,148.8 432.8,149.5 433.8,149.8 439.8,149.8 442.2,148.8 443.0,148.8 445.5,147.5 448.2,145.5 451.8,141.5 453.5,138.5 453.8,137.2 454.8,135.5 454.8,134.2 455.8,131.8 456.0,121.0 455.8,120.8 455.5,117.0 455.0,116.2 454.8,114.2 453.8,112.5 453.8,111.8 451.8,108.2 449.8,106.0ZM432.8,111.5 438.0,111.8 439.8,112.8 442.0,115.2 442.0,115.8 442.8,116.8 444.0,122.2 444.0,128.0 442.8,133.5 441.0,136.5 438.8,138.8 436.2,140.0 431.5,140.0 428.8,139.0 427.5,138.0 427.0,138.0 425.5,136.5 425.2,135.8 425.5,135.5 425.5,117.2 425.2,117.0 426.0,115.5 428.0,113.8 431.5,111.8ZM333.8,103.5 333.8,146.8 334.0,147.0 333.8,148.2 334.2,148.8 345.2,148.8 345.8,148.2 345.8,118.0 345.5,117.8 345.8,117.0 348.2,114.5 350.2,113.0 353.0,111.8 356.5,111.8 358.5,112.8 360.0,114.5 361.0,117.0 361.0,120.8 361.2,121.0 361.2,147.5 361.0,148.2 361.5,148.8 372.8,148.8 373.2,148.0 373.0,147.8 373.0,117.5 373.8,116.2 378.2,112.8 380.8,111.8 384.0,111.8 386.0,112.8 388.0,115.2 388.0,116.2 388.8,118.8 388.8,148.2 389.2,148.8 400.5,148.8 400.8,148.5 400.8,118.8 400.5,118.5 400.5,115.5 400.0,114.5 399.8,111.8 399.0,110.5 398.5,108.5 397.8,107.8 397.8,107.2 396.8,105.8 393.5,103.0 392.2,102.8 391.0,102.0 389.5,102.0 389.2,101.8 382.2,102.0 381.0,102.8 379.2,103.2 378.5,104.0 378.0,104.0 374.2,107.0 372.5,109.0 371.2,109.0 370.5,107.2 367.5,104.0 363.8,102.0 362.0,102.0 361.8,101.8 354.5,102.0 352.8,103.0 352.0,103.0 351.2,103.8 350.5,104.0 345.0,108.5 344.5,108.5 344.0,108.0 343.5,103.0 343.0,102.8 334.2,102.8ZM296.2,102.0 294.0,103.0 293.0,103.0 289.0,105.2 285.0,108.8 282.2,112.5 282.0,113.5 281.0,115.0 281.0,115.8 280.0,118.0 280.0,119.2 279.2,121.8 279.2,124.8 279.0,125.0 279.2,129.8 280.0,132.2 280.0,133.8 282.2,139.0 285.0,142.8 288.2,145.8 291.0,147.5 293.8,148.8 294.8,148.8 297.5,149.8 305.0,149.8 307.8,148.8 308.8,148.8 310.2,147.8 311.5,147.5 314.2,145.8 317.8,142.5 320.5,138.5 320.8,137.5 321.8,136.0 321.8,135.0 322.8,132.8 322.8,130.8 323.2,129.0 323.5,125.5 323.2,125.2 323.2,122.5 322.8,120.8 322.8,118.8 321.8,116.5 321.8,115.5 318.8,110.2 315.8,107.0 313.5,105.2 309.5,103.0 308.5,103.0 306.2,102.0 304.5,102.0 304.2,101.8ZM300.2,111.2 302.2,111.2 304.8,111.8 307.5,113.8 308.8,115.2 309.0,116.2 310.0,117.8 310.0,118.8 310.5,119.5 311.0,121.5 311.0,130.2 310.0,133.0 310.0,133.8 309.0,135.2 309.0,135.8 307.8,137.5 306.0,139.0 305.5,139.0 304.0,140.0 301.8,140.0 301.5,140.2 298.8,140.0 296.5,139.0 293.8,136.2 293.8,135.8 292.8,134.5 292.8,133.8 291.8,131.5 291.5,127.0 291.2,126.8 291.8,120.0 292.5,118.5 292.8,117.0 293.5,116.2 293.8,115.2 297.2,112.0ZM467.0,107.0 466.5,107.5 466.5,108.2 470.2,115.0 471.8,114.8 472.8,114.0 477.8,111.8 479.0,111.8 481.5,111.0 484.5,111.0 487.2,111.8 488.2,112.5 490.0,114.5 491.0,117.0 491.0,118.8 490.2,119.5 487.2,119.8 487.0,120.0 484.8,120.0 481.5,121.0 480.0,121.0 478.5,121.8 476.8,122.0 474.8,123.0 474.0,123.0 470.0,125.2 467.0,128.2 465.0,131.8 465.0,133.0 464.5,134.8 464.5,138.0 465.0,139.5 465.0,141.0 466.0,142.8 466.0,143.2 468.2,146.2 471.2,148.5 473.2,149.0 474.8,149.8 481.2,149.8 483.8,148.8 484.5,148.8 488.5,146.5 490.5,144.8 491.5,144.2 492.2,144.2 492.8,144.8 493.0,148.2 493.5,148.8 502.5,148.8 503.0,148.2 503.0,121.0 502.8,120.8 502.8,116.2 501.8,113.2 501.8,112.2 500.8,110.5 500.8,109.8 498.5,106.5 497.2,105.2 493.8,103.0 493.0,103.0 490.8,102.0 485.8,101.8 485.2,101.5 485.0,101.8 479.2,102.0 476.8,103.0 475.5,103.0 473.8,104.0 473.0,104.0 471.5,105.0 470.8,105.0 469.8,105.8 468.8,106.0 468.0,106.8ZM490.5,126.8 491.0,127.2 491.0,136.0 489.2,137.8 486.0,140.0 485.0,140.0 483.0,140.8 481.0,140.8 478.5,140.0 476.5,138.2 475.8,136.8 475.8,134.2 476.8,132.2 478.0,130.8 480.5,129.0 481.8,128.8 483.8,127.8 485.0,127.8 488.2,126.8ZM248.8,87.0 242.5,89.0 238.5,91.2 236.2,93.0 233.0,96.2 230.2,100.0 229.0,102.2 229.0,103.0 228.0,104.5 226.0,112.0 226.0,116.2 225.8,116.5 226.0,124.8 227.0,128.5 227.0,129.8 227.8,131.2 228.0,132.8 229.0,134.2 229.0,135.0 230.0,136.2 230.0,136.8 230.8,137.5 231.2,138.8 233.8,141.8 236.8,144.5 237.5,144.8 239.8,146.5 245.0,148.8 246.0,148.8 249.2,149.8 257.8,149.8 260.8,148.8 262.0,148.8 263.0,148.0 264.2,147.8 265.2,147.0 266.2,146.8 269.5,144.5 272.8,141.2 272.8,140.8 267.0,134.0 266.0,134.0 265.2,135.0 261.5,137.8 258.8,139.0 257.5,139.0 256.0,139.5 252.0,139.5 251.8,139.2 249.2,139.0 246.5,137.8 244.2,136.0 242.8,134.5 241.0,132.0 238.8,126.8 238.8,125.0 238.0,122.2 238.0,118.8 237.8,118.5 238.0,117.8 238.0,114.2 238.8,111.5 238.8,110.0 241.0,104.8 242.8,102.2 246.5,99.0 247.5,98.8 249.0,97.8 254.0,96.8 256.8,97.0 258.5,97.8 260.0,98.0 261.8,99.0 262.0,99.5 263.2,100.0 265.0,101.8 265.8,101.8 271.8,94.5 270.5,93.0 268.2,91.2 262.5,88.0 261.5,88.0 259.0,87.0 256.5,87.0 256.2,86.8ZM446.0,21.0 440.8,23.2 437.0,26.0 434.2,29.0 432.0,32.5 432.0,33.2 431.0,34.8 431.0,35.8 430.2,37.0 430.0,39.8 429.5,41.5 429.2,45.2 429.5,45.5 429.5,48.2 429.8,48.5 430.2,52.8 431.0,54.0 431.0,55.0 432.0,56.8 432.0,57.2 435.0,61.5 438.5,64.8 441.8,66.8 442.5,66.8 443.5,67.5 445.2,67.8 448.2,68.8 456.2,68.8 459.5,67.8 460.5,67.8 462.2,66.8 463.0,66.8 465.8,65.5 468.0,63.8 467.5,62.2 464.5,57.0 463.2,57.0 462.5,57.8 461.2,58.0 459.8,59.0 458.5,59.0 456.8,59.8 451.2,59.8 450.5,59.2 448.8,59.0 445.0,56.8 442.8,54.0 442.8,53.5 441.8,52.0 441.8,51.0 441.0,48.5 441.5,48.0 469.0,48.0 469.8,47.5 469.8,45.2 470.0,45.0 470.0,40.5 469.8,40.2 469.8,37.0 468.8,34.2 468.8,33.0 468.0,32.0 467.5,30.2 465.5,27.0 462.8,24.2 461.0,23.0 456.0,21.0 454.2,21.0 454.0,20.8ZM440.8,39.0 441.5,37.5 441.8,36.0 443.8,33.0 446.5,30.8 449.2,29.8 453.0,29.8 455.8,30.8 458.0,33.0 459.0,34.5 460.0,38.5 460.0,39.5 459.0,40.2 441.5,40.2ZM404.0,21.0 401.8,22.0 400.8,22.0 396.2,24.2 394.0,26.0 391.0,29.0 389.0,31.8 389.0,32.2 388.0,33.8 387.8,35.0 387.2,35.5 386.0,40.8 386.0,49.0 386.2,49.2 386.2,50.5 387.0,52.5 387.2,54.5 387.8,55.0 388.0,56.2 389.0,57.8 389.2,58.8 391.0,61.2 394.2,64.5 398.0,66.8 398.5,66.8 400.2,67.8 401.2,67.8 403.0,68.5 404.2,68.8 412.0,68.8 415.0,67.8 416.0,67.8 417.8,66.8 418.5,66.8 421.8,64.8 423.0,63.5 423.0,62.8 419.8,57.2 418.5,55.8 417.8,56.0 415.5,57.8 412.8,59.0 410.5,59.0 410.2,59.2 406.8,59.0 403.0,57.0 401.0,55.0 400.8,54.2 399.8,53.2 399.8,52.5 398.8,50.8 398.8,49.5 398.0,47.0 398.0,42.8 398.8,40.0 398.8,38.8 400.0,36.0 401.5,34.0 404.0,31.8 404.5,31.8 406.0,30.8 411.0,30.2 413.2,30.8 414.2,31.5 415.2,31.8 416.2,32.8 417.5,32.8 422.2,26.2 422.5,25.2 421.8,25.0 419.5,23.2 418.0,22.8 417.2,22.0 416.5,22.0 414.2,21.0 412.5,21.0 412.2,20.8ZM370.8,23.2 369.0,22.0 368.2,22.0 366.5,21.0 364.8,21.0 364.5,20.8 357.2,21.0 355.2,22.0 354.5,22.0 351.0,24.2 347.5,27.2 346.5,27.5 346.0,26.8 345.5,22.0 345.0,21.8 336.2,21.8 335.8,22.5 335.8,65.8 336.0,66.0 335.8,67.2 336.2,67.8 347.2,67.8 347.8,67.2 347.8,37.0 347.5,36.8 347.8,36.0 351.2,32.8 352.0,32.5 352.8,31.8 355.5,30.8 359.2,30.8 361.2,31.8 362.8,33.2 363.8,35.8 364.0,37.0 364.0,67.5 364.2,67.8 375.5,67.8 376.0,67.2 375.8,66.2 376.0,65.5 376.0,39.8 375.8,39.5 375.8,34.0 374.8,30.8 374.8,29.8 373.8,27.2 372.8,26.0 372.8,25.5ZM287.0,26.0 286.5,26.5 286.5,27.2 290.2,34.0 291.8,33.8 292.8,33.0 297.8,30.8 299.0,30.8 301.5,30.0 304.5,30.0 307.2,30.8 308.2,31.5 310.0,33.5 311.0,36.0 311.0,37.8 310.2,38.5 307.2,38.8 307.0,39.0 304.8,39.0 301.5,40.0 300.0,40.0 298.5,40.8 296.8,41.0 294.8,42.0 294.0,42.0 290.0,44.2 287.0,47.2 285.0,50.8 285.0,52.0 284.5,53.8 284.5,57.0 285.0,58.5 285.0,60.0 286.0,61.8 286.0,62.2 288.2,65.2 291.2,67.5 293.2,68.0 294.8,68.8 301.2,68.8 303.8,67.8 304.5,67.8 308.5,65.5 310.5,63.8 311.5,63.2 312.2,63.2 312.8,63.8 313.0,67.2 313.5,67.8 322.5,67.8 323.0,67.2 323.0,40.0 322.8,39.8 322.8,35.2 321.8,32.2 321.8,31.2 320.8,29.5 320.8,28.8 318.5,25.5 317.2,24.2 313.8,22.0 313.0,22.0 310.8,21.0 305.8,20.8 305.2,20.5 305.0,20.8 299.2,21.0 296.8,22.0 295.5,22.0 293.8,23.0 293.0,23.0 291.5,24.0 290.8,24.0 289.8,24.8 288.8,25.0 288.0,25.8ZM310.5,45.8 311.0,46.2 311.0,55.0 309.2,56.8 306.0,59.0 305.0,59.0 303.0,59.8 301.0,59.8 298.5,59.0 296.5,57.2 295.8,55.8 295.8,53.2 296.8,51.2 298.0,49.8 300.5,48.0 301.8,47.8 303.8,46.8 305.0,46.8 308.2,45.8ZM229.0,7.0 228.8,7.5 228.8,67.2 229.2,67.8 250.0,67.8 254.2,66.8 255.8,66.8 257.2,66.0 258.8,65.8 264.5,62.8 267.5,60.2 271.5,55.0 273.8,50.2 273.8,49.0 274.8,46.5 274.8,44.5 275.5,41.5 275.5,32.5 274.8,29.8 274.8,27.5 274.0,26.0 273.8,24.0 271.5,19.2 270.8,18.5 270.8,18.0 269.5,16.2 265.2,12.2 261.5,10.0 257.0,8.2 254.8,8.0 251.0,7.0ZM241.5,16.2 250.2,16.8 252.8,17.8 253.5,17.8 255.8,19.0 258.5,21.2 260.8,24.2 262.0,27.0 262.0,28.0 263.0,30.8 263.0,33.8 263.2,34.0 263.0,43.5 262.0,46.2 261.8,48.0 261.2,48.5 260.8,50.0 259.0,52.5 256.2,55.0 252.5,57.0 248.8,58.0 241.2,58.0 240.8,57.5 240.8,17.0ZM0.0,3.5 0.0,27.0 1.2,27.0 1.5,27.2 2.2,27.0 37.5,27.0 37.8,27.2 39.5,27.0 40.8,27.8 40.8,147.2 41.2,147.8 69.0,147.8 69.5,147.5 69.5,28.0 70.5,27.0 71.5,27.2 72.2,27.0 108.2,27.0 108.5,27.2 110.2,27.0 110.5,26.8 110.5,3.8 109.8,3.2 1.0,3.2ZM170.8,1.2 163.8,1.0 163.5,0.8 150.8,1.2 149.5,1.8 145.8,2.2 144.0,3.0 143.0,3.0 141.5,3.8 139.2,4.2 138.8,4.8 135.2,6.0 134.2,6.8 133.2,7.0 132.5,7.8 131.5,8.0 124.2,13.2 120.2,17.2 117.0,21.5 117.0,22.0 115.2,24.5 115.0,25.5 114.0,27.0 114.0,27.8 113.2,28.8 113.0,30.5 112.0,32.8 112.0,34.2 111.2,36.8 111.0,46.2 112.0,51.0 112.0,52.5 113.0,54.8 113.0,55.8 114.0,57.5 114.0,58.2 114.8,59.2 115.0,60.2 115.8,61.0 117.2,63.8 119.8,67.0 124.5,71.8 130.0,75.8 130.5,75.8 131.2,76.5 132.5,77.0 133.2,77.8 134.2,78.0 135.0,78.8 135.5,78.8 137.0,79.8 137.8,79.8 139.0,80.8 139.8,80.8 141.2,81.8 142.0,81.8 143.8,82.8 144.5,82.8 146.0,83.8 146.8,83.8 148.5,84.8 149.8,85.0 150.8,85.8 151.5,85.8 152.5,86.5 153.8,86.8 155.5,87.8 156.2,87.8 157.2,88.5 158.5,88.8 160.2,89.8 161.0,89.8 162.0,90.5 163.2,90.8 164.8,91.8 165.5,91.8 169.0,93.8 169.8,93.8 171.0,94.8 171.5,94.8 173.8,96.0 176.5,98.0 178.0,99.5 179.8,101.8 181.0,104.8 181.2,111.2 181.0,111.5 181.0,113.2 179.8,116.2 178.0,118.8 175.8,121.0 173.2,122.8 170.5,124.0 169.5,124.0 167.0,125.0 165.2,125.0 161.8,125.8 155.0,125.8 151.5,125.0 149.5,125.0 147.8,124.2 145.8,124.0 144.2,123.2 142.0,122.8 141.5,122.2 140.0,122.0 139.0,121.2 138.0,121.0 134.5,119.0 134.0,119.0 133.2,118.2 132.0,117.8 131.2,117.0 130.8,117.0 128.2,115.0 127.5,114.8 122.5,110.8 122.2,110.2 121.2,110.0 109.0,124.5 107.0,127.2 105.2,129.0 105.2,129.8 107.2,131.8 112.2,135.8 116.2,138.5 117.5,139.0 118.2,139.8 118.8,139.8 119.5,140.5 121.0,141.0 121.8,141.8 122.2,141.8 123.8,142.8 124.5,142.8 126.0,143.8 126.8,143.8 128.2,144.8 129.0,144.8 130.8,145.8 131.8,145.8 133.8,146.8 134.8,146.8 136.0,147.5 139.0,148.0 140.8,148.8 142.5,148.8 146.0,149.8 148.8,149.8 149.0,150.0 150.8,150.0 153.0,150.5 162.5,150.5 162.8,150.2 164.8,150.2 167.2,149.8 169.8,149.8 173.2,148.8 175.8,148.5 177.2,147.8 178.5,147.8 179.8,147.0 181.2,146.8 183.0,145.8 183.8,145.8 184.8,145.0 187.8,143.8 189.0,142.8 189.5,142.8 190.2,142.0 191.5,141.5 195.5,138.5 199.8,134.5 202.5,131.2 206.8,124.2 206.8,123.8 207.8,122.0 207.8,121.2 208.8,119.5 208.8,118.5 209.8,116.0 209.8,114.2 210.5,111.5 210.5,109.0 210.8,108.8 210.5,101.5 209.8,98.5 209.8,96.5 209.0,94.8 208.8,92.8 206.5,87.5 204.5,84.2 201.8,81.0 197.5,77.0 194.0,74.2 191.2,72.8 190.5,72.0 190.0,72.0 189.2,71.2 188.2,71.0 187.0,70.0 186.2,70.0 185.0,69.0 184.2,69.0 182.8,68.0 182.0,68.0 181.0,67.2 179.0,66.8 178.5,66.2 177.2,66.0 175.8,65.0 175.0,65.0 173.2,64.0 172.5,64.0 171.0,63.0 170.2,63.0 168.5,62.0 167.8,62.0 166.2,61.0 165.5,61.0 163.8,60.0 163.0,60.0 161.5,59.0 160.8,59.0 159.8,58.2 157.8,57.8 156.8,57.0 156.0,57.0 154.5,56.0 153.8,56.0 152.2,55.0 151.5,55.0 151.0,54.5 149.5,54.0 148.8,53.2 146.0,51.8 144.2,50.2 141.8,47.5 140.8,45.8 139.8,41.2 140.0,37.8 140.8,36.0 140.8,35.0 142.5,32.2 146.2,28.8 147.2,28.5 148.0,27.8 148.5,27.8 150.2,26.8 151.2,26.8 154.0,25.8 158.8,25.5 159.0,25.2 163.5,25.2 163.8,25.5 169.0,25.8 172.0,26.8 173.2,26.8 175.2,27.8 176.0,27.8 178.5,28.8 180.0,29.8 180.8,29.8 181.5,30.5 182.5,30.8 183.2,31.5 184.2,31.8 185.0,32.5 187.2,33.8 191.0,36.8 191.8,36.8 205.8,19.8 205.8,18.8 201.8,15.0 196.5,11.0 196.0,11.0 195.2,10.2 191.8,8.2 184.8,5.0 183.2,4.8 182.8,4.2 181.0,4.0 178.8,3.0 177.5,3.0 175.0,2.0 173.2,2.0Z"/></svg></a>
+    <p class="foot" id="foot"></p>
+  </div>
+</div>
+
+<script>
+// hacomonoの予約ページ。/reserve/schedule/{スタジオID}/{カテゴリID} で、
+// ?date_from=YYYY-MM-DD を付けるとその日から始まる週が開く（実機で確認済み）。
+const BK_TAKA  = "https://member.tsdancecompany.com/reserve/schedule/2/2"; // 高田馬場・K-POPダンス
+const BK_VOCAL = "https://member.tsdancecompany.com/reserve/schedule/2/9"; // 高田馬場・K-POPボーカル
+const BK_SHIN  = "https://member.tsdancecompany.com/reserve/schedule/1/1"; // 新富町
+const pad2 = n => String(n).padStart(2, "0");
+const bookURL = (l, y, m, d) => `${l.bk}?date_from=${y}-${pad2(m)}-${pad2(d)}`;
+const MV = {
+  anpan:"https://www.youtube.com/watch?v=gEzOk284TDg",
+  tnt:"https://www.youtube.com/watch?v=vo_qsb635u0",
+  rock:"https://www.youtube.com/watch?v=nCYqZDihhFo",
+  spag:"https://www.youtube.com/watch?v=OsPt0BY1_Wk",
+  clap:"https://www.youtube.com/watch?v=K_qlkKYL-54",
+  boom:"https://www.youtube.com/watch?v=zysB7NKg5x8",
+  iconic:"https://www.youtube.com/watch?v=An0vA4ZLqkk",
+  fashion:"https://www.youtube.com/watch?v=u5IhtyOsEzE",
+  lr:"https://www.youtube.com/watch?v=RfJ6zqSFlOM",
+  bmg:"https://www.youtube.com/watch?v=5wymesqxGUE",
+  beatit:"https://www.youtube.com/watch?v=oRdxUFDoQe0",
+  itsme:"https://www.youtube.com/watch?v=LM875jeR-PM",
+  knife:"https://www.youtube.com/watch?v=vU43ebmiPRk",
+  lemonade:"https://www.youtube.com/watch?v=1Yu-Q8SGOBo",
+  bang:"https://www.youtube.com/watch?v=uVpGElT--E8",
+  lemontang:"https://www.youtube.com/watch?v=Mp6phSXWv-U",
+  drama:"https://www.youtube.com/watch?v=63AddcwtjN0",
+  // 10月（公式ダンスプラクティス優先。無い曲は公式パフォーマンス／MV）
+  blingy:"https://www.youtube.com/watch?v=MHPqW1B6EmA",
+  ditto:"https://www.youtube.com/watch?v=G_1zDzhAz9w",
+  fire:"https://www.youtube.com/watch?v=sWuYspuN6U8",
+  adios:"https://www.youtube.com/watch?v=8XYz1ByUvWY",
+  lmf:"https://www.youtube.com/watch?v=539l1sGWumw",
+  who:"https://www.youtube.com/watch?v=Av9DvtlJ9_M",
+  yestokyo:"https://www.youtube.com/watch?v=KsHKaP50FBE",
+  runit:"https://www.youtube.com/watch?v=Q7IFjVUUb_E",
+  setsuna:"https://www.youtube.com/watch?v=ZwjVeGh14ys",
+  wegoup:"https://www.youtube.com/watch?v=o9V8HrgJgIg",
+  firework:"https://www.youtube.com/watch?v=eP2euzGmVGQ",
+  redred:"https://www.youtube.com/watch?v=kuVNutQeBBA",
+  hypnotize:"https://www.youtube.com/watch?v=cUfDOS2SINM",
+  iwyb:"https://www.youtube.com/watch?v=is6gtilerPk",
+  igyb:"https://www.youtube.com/watch?v=EL2lwHLePHc",
+  hypeboy:"https://www.youtube.com/watch?v=9JcJ5E1BloU",
+  thriller:"https://www.youtube.com/watch?v=sOnqjkJTMaA",
+  xoxz:"https://www.youtube.com/watch?v=S5nsDT5oU90",
+  rebelheart:"https://www.youtube.com/watch?v=g36q0ZLvygQ",
+  // 11月（公式ダンスプラクティス／Choreography優先。無い曲は公式MV・公式パフォーマンス映像）
+  ptd:"https://www.youtube.com/watch?v=0xSFPome3Tc",
+  snapback:"https://www.youtube.com/watch?v=b7gHOIJiGgI",
+  hot:"https://www.youtube.com/watch?v=Frt0ZU-QTuA",
+  killinit:"https://www.youtube.com/watch?v=-SuPSzWVUFo",
+  bad:"https://www.youtube.com/watch?v=ke0UrNoe7-k",
+  lookscankill:"https://www.youtube.com/watch?v=ObeUFZEBk48",
+  ispy:"https://www.youtube.com/watch?v=PsPNLkBPMVg",
+  popoff:"https://www.youtube.com/watch?v=hjcG58y_Fyc",
+  drop:"https://www.youtube.com/watch?v=Srh8PXbErUY",
+  animal:"https://www.youtube.com/watch?v=bjidrM1dUIA",
+  neon:"https://www.youtube.com/watch?v=xaiNQDAx7Ag",
+  chasing:"https://www.youtube.com/watch?v=WMswPS8gfNs",
+  mismatch:"https://www.youtube.com/watch?v=umkH3aM_vdU",
+  kissntell:"https://www.youtube.com/watch?v=inxzQt78lOk",
+  golden:"https://www.youtube.com/watch?v=QtCbNDLeQGo",
+  wokeup:"https://www.youtube.com/watch?v=KM3biRbDjVc",
+  bloody:"https://www.youtube.com/watch?v=bPjrHu60278",
+  handsup:"https://www.youtube.com/watch?v=NqRu-V3mfmk",
+  goodboy:"https://www.youtube.com/watch?v=fgallasedxQ",
+  attention:"https://www.youtube.com/watch?v=1VAn7CX_omg"
+};
+const MAP_TAKA = "https://www.google.com/maps/search/?api=1&query=" +
+  encodeURIComponent("BASS ON TOP 高田馬場店 東京都新宿区高田馬場1-33-14 サンフラワービル");
+const MAP_SHIN = "https://www.google.com/maps/search/?api=1&query=" +
+  encodeURIComponent("スタジオ・ポップコーン 東京都中央区新富2-4-6 アーベイン三井ビル8階");
+const PROFILE = {
+  "TAICHI":"https://www.tsdancecompany.com/instructor/taichi",
+  "A.Ka":"https://www.tsdancecompany.com/instructor/a.ka",
+  "YURI":"https://www.tsdancecompany.com/instructor/yuri",
+  "RYOJI":"https://www.tsdancecompany.com/instructor/ryoji",
+  "HINATA":"https://www.tsdancecompany.com/instructor/hinata",
+  "ギョンス":"https://www.tsdancecompany.com/instructor/kyeong-soo",
+  "Moon":"https://www.tsdancecompany.com/instructor/moon"
+};
+const mapFor = room => room.indexOf("新富町") === 0 ? MAP_SHIN : MAP_TAKA;
+
+const T9="高田馬場 9スタジオ", T4="高田馬場 4スタジオ", T3="高田馬場 3スタジオ",
+      T6="高田馬場 6スタジオ", T14="高田馬場 14スタジオ", SH="新富町スタジオポップコーン";
+
+function L(cat,s,e,tag,artist,title,room,teacher,mv,bk){
+  return {cat,s,e,tag,artist,title,room,teacher,mv,bk:bk||BK_TAKA};
+}
+const master1 = () => L("master","17:00","18:30","マスタークラス","BTS","Anpanman",T4,"TAICHI",MV.anpan);
+const master2 = () => L("master","19:30","21:00","マスタークラス","Stray Kids","This & That",T4,"TAICHI",MV.tnt);
+const vocalA  = () => L("vocal","17:00","17:45","K-POPボーカルクラス","","オーディション対策（発声・歌唱・見せ方）",T14,"YURI",null,BK_VOCAL);
+const vocalB  = () => L("vocal","18:00","18:45","K-POPボーカルクラス","","オーディション対策（発声・歌唱・見せ方）",T14,"YURI",null,BK_VOCAL);
+const kidsTk  = () => L("kids","17:00","18:00","K-POPキッズクラス（高田馬場）","ILLIT","It's Me",T9,"TAICHI",MV.itsme);
+const jrTk    = () => L("kids","18:30","19:30","K-POPジュニアクラス（高田馬場）","IVE","BANG BANG",T9,"TAICHI",MV.bang);
+const kids1   = () => L("kids","10:00","11:00","K-POPキッズ①クラス（新富町）","ENHYPEN","Knife",SH,"TAICHI",MV.knife,BK_SHIN);
+const jrSh    = () => L("kids","11:05","12:05","K-POPジュニアクラス（新富町）","aespa","LEMONADE",SH,"TAICHI",MV.lemonade,BK_SHIN);
+const kids2   = () => L("kids","13:00","14:00","K-POPキッズ②クラス（新富町）","ILLIT","It's Me",SH,"TAICHI",MV.itsme,BK_SHIN);
+const kids3   = () => L("kids","11:00","12:00","K-POPキッズ③クラス（新富町）","Hearts2Hearts","Lemon Tang",SH,"TAICHI",MV.lemontang,BK_SHIN);
+const hs      = () => L("kids","18:30","19:30","K-POPハイスクールクラス（高田馬場）","aespa","Drama",T9,"TAICHI",MV.drama);
+const shoot   = () => L("shoot","15:30","16:55","K-POPシューティング（撮影）クラス・全2回","ILLIT","It's Me",T9,"A.Ka",MV.itsme);
+
+const SEP2026 = {
+  2:[hs()],
+  3:[vocalA(),vocalB(),L("single","20:00","21:30","単発クラス","SEVENTEEN","Rock with you",T9,"TAICHI",MV.rock)],
+  5:[kids3(),L("single","15:30","17:00","単発クラス","LE SSERAFIM","SPAGHETTI",T9,"TAICHI",MV.spag)],
+  6:[kids1(),jrSh(),kids2(),master1(),master2()],
+  7:[kidsTk(),jrTk(),L("basic","20:00","21:30","基礎クラス","BTS","Anpanman 1サビ",T9,"TAICHI",MV.anpan)],
+  9:[Object.assign(hs(),{off:true,tag:"K-POPハイスクールクラス（休講）"})],
+  10:[vocalA(),vocalB(),L("single","20:00","21:30","単発クラス","SEVENTEEN","CLAP",T9,"TAICHI",MV.clap)],
+  11:[L("single","19:30","21:00","単発クラス","BOYNEXTDOOR","Boom Boom Boom",T3,"TAICHI",MV.boom)],
+  12:[kids3(),Object.assign(shoot(),{tag:"K-POPシューティング（撮影）クラス・1回目"})],
+  13:[kids1(),jrSh(),kids2(),master1(),master2()],
+  14:[kidsTk(),jrTk(),L("basic","20:00","21:30","基礎クラス","BTS","Anpanman ダンスブレイク①",T9,"TAICHI",MV.anpan)],
+  16:[hs()],
+  17:[vocalA(),vocalB()],
+  18:[L("single","19:30","21:00","単発クラス","Hearts2Hearts","ICONIC HEART",T3,"TAICHI",MV.iconic)],
+  19:[kids3(),L("single","15:30","17:00","単発クラス","CORTIS","FaSHioN",T9,"TAICHI",MV.fashion)],
+  20:[kids1(),jrSh(),kids2(),Object.assign(shoot(),{tag:"K-POPシューティング（撮影）クラス・2回目（撮影日）"}),master1(),master2()],
+  21:[kidsTk(),jrTk(),L("basic","20:00","21:30","基礎クラス","BTS","Anpanman ダンスブレイク②",T9,"TAICHI",MV.anpan)],
+  23:[hs()],
+  24:[Object.assign(vocalA(),{off:true,tag:"K-POPボーカルクラス（休講）"}),Object.assign(vocalB(),{off:true,tag:"K-POPボーカルクラス（休講）"}),L("single","20:00","21:30","単発クラス","SEVENTEEN","Left & Right",T9,"TAICHI",MV.lr)],
+  25:[L("single","19:30","21:00","単発クラス","NCT WISH","BOY MEETS GIRL",T3,"TAICHI",MV.bmg)],
+  26:[kids3(),L("single","15:30","16:30","単発クラス・60分","Michael Jackson","Beat It",T9,"TAICHI",MV.beatit)],
+  27:[kids1(),jrSh(),kids2(),master1(),master2()],
+  28:[kidsTk(),jrTk(),L("basic","20:00","21:30","基礎クラス","BTS","Anpanman 通し仕上げ",T9,"TAICHI",MV.anpan)],
+  30:[hs()]
+};
+
+
+// ===== 2026年10月（5分前退室の実時間で表記） =====
+const o = {
+  master1: () => L("master","17:00","18:25","マスタークラス（日曜）","BTS","FIRE",T4,"TAICHI",MV.fire),
+  master2: () => L("master","20:00","21:25","マスタークラス（木曜）","SEVENTEEN","LOVE, MONEY, FAME",T9,"TAICHI",MV.lmf),
+  vocal:   () => L("vocal","17:00","17:45","K-POPボーカルクラス","","オーディション対策（発声・歌唱・見せ方）",T14,"YURI",null,BK_VOCAL),
+  vocalB:  () => L("vocal","18:00","18:45","K-POPボーカルクラス","","オーディション対策（発声・歌唱・見せ方）","高田馬場 BASS ON TOP","YURI",null,BK_VOCAL),
+  kidsTk:  () => L("kids","17:00","17:55","K-POPキッズクラス（高田馬場）","ILLIT","It's Me",T9,"TAICHI",MV.itsme),
+  jrTk:    () => L("kids","18:30","19:25","K-POPジュニアクラス（高田馬場）","IVE","BANG BANG",T9,"TAICHI",MV.bang),
+  hs:      () => L("kids","18:30","19:25","K-POPハイスクールクラス（高田馬場）","aespa","Drama",T9,"TAICHI",MV.drama),
+  kids1:   () => L("kids","10:00","10:55","K-POPキッズ①クラス（新富町）","ENHYPEN","Knife",SH,"TAICHI",MV.knife,BK_SHIN),
+  jrSh:    () => L("kids","11:05","12:00","K-POPジュニアクラス（新富町）","aespa","LEMONADE",SH,"TAICHI",MV.lemonade,BK_SHIN),
+  kids2:   () => L("kids","13:00","13:55","K-POPキッズ②クラス（新富町）","IVE","REBEL HEART",SH,"TAICHI",MV.rebelheart,BK_SHIN),
+  kids3:   () => L("kids","11:00","11:55","K-POPキッズ③クラス（新富町）","Hearts2Hearts","Lemon Tang",SH,"TAICHI",MV.lemontang,BK_SHIN),
+  basic:   t => L("basic","20:00","21:25","基礎クラス","BTS",t,T9,"TAICHI",t.indexOf("Anpanman")===0?MV.anpan:MV.fire),
+  hiphop:  () => L("hiphop","18:30","19:55","HIPHOPクラス","","HIPHOP",T3,"HINATA",null),
+  contemp: () => L("contemp","20:00","21:25","コンテンポラリークラス","TAEYANG","눈,코,입 (EYES, NOSE, LIPS)",T3,"ギョンス",null),
+  single:  (s,e,a,t,room,teacher,mv,tag) => L("single",s,e,tag||"単発クラス",a,t,room,teacher,mv)
+};
+const OCT2026 = {
+  1:[o.vocal(),o.vocalB()],
+  3:[o.kids3(),o.single("15:30","16:55","NCT 127","Blingy",T9,"TAICHI",MV.blingy),
+     Object.assign(o.contemp(),{tag:"コンテンポラリークラス・初回"})],
+  4:[o.kids1(),o.jrSh(),
+     Object.assign(o.kids2(),{tag:"K-POPキッズ②クラス（新富町）・動画撮影2日目",artist:"ILLIT",title:"It's Me",mv:MV.itsme}),
+     o.single("14:00","15:25","NewJeans","Ditto",T6,"A.Ka",MV.ditto),
+     o.master1(),o.single("19:30","20:55","BOYNEXTDOOR","ADIOS!",T4,"TAICHI",MV.adios)],
+  5:[o.kidsTk(),o.jrTk(),o.basic("Anpanman 通し仕上げ")],
+  7:[o.hs()],
+  8:[o.vocal(),o.vocalB(),o.master2()],
+  9:[o.single("19:30","20:55","Jimin","Who",T3,"TAICHI",MV.who)],
+  10:[o.kids3(),o.single("15:30","16:55","EBiDAN","Yes!東京",T9,"TAICHI",MV.yestokyo,"J-POP単発クラス"),
+      Object.assign(o.contemp(),{off:true,tag:"コンテンポラリークラス（休講）"})],
+  11:[o.kids1(),o.jrSh(),o.kids2(),o.master1(),o.single("19:30","20:55","Stray Kids","RUN IT",T4,"TAICHI",MV.runit)],
+  12:[o.kidsTk(),o.jrTk(),o.basic("FIRE 1サビ")],
+  14:[o.hs()],
+  15:[o.vocal(),o.vocalB(),o.master2()],
+  16:[o.single("19:30","20:55","TXT","セツナハナビ",T3,"TAICHI",MV.setsuna)],
+  17:[o.kids3(),o.single("17:00","18:25","BABYMONSTER","WE GO UP",T3,"HINATA",MV.wegoup),
+      Object.assign(o.hiphop(),{tag:"HIPHOPクラス・初回"}),o.contemp()],
+  18:[o.kids1(),o.jrSh(),o.kids2(),o.master1(),o.single("19:30","20:55","&TEAM","FIREWORK",T4,"TAICHI",MV.firework)],
+  19:[Object.assign(o.kidsTk(),{tag:"K-POPキッズクラス（高田馬場）・動画撮影1日目"}),o.jrTk(),o.basic("FIRE 1サビ")],
+  21:[o.hs()],
+  22:[Object.assign(o.vocal(),{off:true,tag:"K-POPボーカルクラス（休講）"}),o.vocalB(),o.master2()],
+  24:[o.kids3(),o.single("15:30","16:55","CORTIS","REDRED",T9,"TAICHI",MV.redred),
+      o.single("17:00","18:25","XG","HYPNOTIZE",T3,"HINATA",MV.hypnotize),o.hiphop(),
+      o.contemp()],
+  25:[o.kids1(),o.jrSh(),o.kids2(),o.master1(),o.single("19:30","20:55","NSYNC","I Want You Back",T4,"TAICHI",MV.iwyb)],
+  26:[Object.assign(o.kidsTk(),{tag:"K-POPキッズクラス（高田馬場）・動画撮影2日目"}),o.jrTk(),o.basic("FIRE ダンスブレイク")],
+  28:[o.hs()],
+  29:[Object.assign(o.vocal(),{off:true,tag:"K-POPボーカルクラス（5週目のためお休み）"}),Object.assign(o.vocalB(),{off:true,tag:"K-POPボーカルクラス（5週目のためお休み）"}),o.master2()],
+  30:[Object.assign(o.single("19:30","20:55","ILLIT","I Got Your Back (Feat. JISOO, MOMOKA of HANA)",T3,"TAICHI",MV.igyb),{off:true,tag:"単発クラス（休講）"})],
+  31:[o.single("14:00","15:25","NewJeans","Hype Boy",T6,"HINATA",MV.hypeboy,"単発クラス（HINATA代講）"),
+      o.single("15:30","16:55","Michael Jackson","Thriller",T9,"TAICHI",MV.thriller),
+      o.single("17:00","18:25","IVE","XOXZ",T3,"HINATA",MV.xoxz),o.hiphop(),
+      Object.assign(o.contemp(),{room:T4,tag:"コンテンポラリークラス・動画撮影日"})]
+};
+
+
+// ===== 2026年11月（5分前退室の実時間で表記） =====
+const n = {
+  master:  () => L("master","17:00","18:25","マスタークラス（日曜）","BTS","Permission to Dance",T4,"TAICHI",MV.ptd),
+  vocal:   () => L("vocal","17:00","17:45","K-POPボーカルクラス","","オーディション対策（発声・歌唱・見せ方）",T14,"YURI",null,BK_VOCAL),
+  vocalB:  () => L("vocal","18:00","18:45","K-POPボーカルクラス","","オーディション対策（発声・歌唱・見せ方）","高田馬場 BASS ON TOP","YURI",null,BK_VOCAL),
+  kidsTk:  () => L("kids","17:00","17:55","K-POPキッズクラス（高田馬場）","MEOVV","HANDS UP",T9,"TAICHI",MV.handsup),
+  jrTk:    () => L("kids","18:30","19:25","K-POPジュニアクラス（高田馬場）","IVE","BANG BANG",T9,"TAICHI",MV.bang),
+  jrTkReq: () => L("kids","18:30","19:25","K-POPジュニアクラス（高田馬場）","Stray Kids","CASE 143",T9,"TAICHI","https://www.youtube.com/watch?v=voBRTzZ0FNo"),
+  hs:      () => L("kids","18:30","19:25","K-POPハイスクールクラス（高田馬場）","aespa","Drama",T9,"TAICHI",MV.drama),
+  kids1:   () => L("kids","10:00","10:55","K-POPキッズ①クラス（新富町）","ENHYPEN","Knife",SH,"TAICHI",MV.knife,BK_SHIN),
+  jrSh:    () => L("kids","11:05","12:00","K-POPジュニアクラス（新富町）","aespa","LEMONADE",SH,"TAICHI",MV.lemonade,BK_SHIN),
+  jrShReq: () => L("kids","11:05","12:00","K-POPジュニアクラス（新富町）","IVE","Looks Can Kill",SH,"TAICHI","https://www.youtube.com/watch?v=vL4y-ZuKzZs",BK_SHIN),
+  kids2:   () => L("kids","13:00","13:55","K-POPキッズ②クラス（新富町）","IVE","REBEL HEART",SH,"TAICHI",MV.rebelheart,BK_SHIN),
+  kids3:   () => L("kids","11:00","11:55","K-POPキッズ③クラス（新富町）","Hearts2Hearts","Lemon Tang",SH,"TAICHI",MV.lemontang,BK_SHIN),
+  basic:   t => L("basic","20:00","21:25","基礎クラス","BTS",t,T9,"TAICHI",MV.ptd),
+  hiphop:  () => L("hiphop","18:30","19:55","HIPHOPクラス","","HIPHOP",T3,"HINATA",null),
+  contemp: () => L("contemp","20:00","21:25","コンテンポラリークラス","","曲は決まり次第お知らせします",T4,"ギョンス",null),
+  single:  (s,e,a,t,room,teacher,mv,tag) => L("single",s,e,tag||"単発クラス",a,t,room,teacher,mv),
+  moon:    (s,e,room,tag) => L("single",s,e,tag||"Moon先生クラス","","曲は近日発表",room,"Moon",null)
+};
+const NOV2026 = {
+  1:[n.kids1(),Object.assign(n.jrSh(),{tag:"K-POPジュニアクラス（新富町）・動画撮影1日目"}),n.kids2(),
+     Object.assign(n.master(),{tag:"マスタークラス（日曜）・1週目"}),
+     n.single("19:30","20:55","HOSHI","SNAPBACK",T4,"TAICHI",MV.snapback)],
+  2:[Object.assign(n.kidsTk(),{tag:"K-POPキッズクラス（高田馬場）・新曲スタート"}),Object.assign(n.jrTk(),{tag:"K-POPジュニアクラス（高田馬場）・動画撮影1日目"}),
+     n.basic("Permission to Dance 1サビ")],
+  4:[n.hs()],
+  5:[n.vocal(),n.vocalB(),n.single("20:00","21:25","SEVENTEEN","HOT",T9,"TAICHI",MV.hot)],
+  7:[n.kids3(),n.single("15:30","16:55","Hearts2Hearts","ICONIC HEART",T9,"TAICHI",MV.iconic),
+     Object.assign(n.single("17:00","18:25","ATEEZ","BAD",T3,"HINATA",MV.bad,"単発クラス・新講師おためしクラス"),{trial:true}),
+     Object.assign(n.hiphop(),{trial:true,tag:"HIPHOPクラス・新講師おためしクラス"})],
+  8:[n.kids1(),Object.assign(n.jrSh(),{tag:"K-POPジュニアクラス（新富町）・動画撮影2日目"}),n.kids2(),
+     Object.assign(n.master(),{tag:"マスタークラス（日曜）・2週目"}),
+     n.single("19:30","20:55","j-hope","Killin' It Girl (Solo Version)",T4,"TAICHI",MV.killinit)],
+  9:[n.kidsTk(),Object.assign(n.jrTk(),{tag:"K-POPジュニアクラス（高田馬場）・動画撮影2日目"}),
+     n.basic("Permission to Dance 2サビ")],
+  11:[n.hs()],
+  12:[n.vocal(),n.vocalB(),n.single("20:00","21:25","IVE","Looks Can Kill",T9,"TAICHI",MV.lookscankill)],
+  13:[n.single("19:30","20:55","NCT WISH","I SPY",T3,"Moon",MV.ispy,"単発クラス（Moon先生代講）")],
+  14:[n.kids3(),n.single("15:30","16:55","KiiiKiii","Pop Off Pop Off",T9,"TAICHI",MV.popoff),
+      Object.assign(n.single("17:00","18:25","HANA","Drop",T3,"HINATA",MV.drop,"J-POP単発クラス"),{off:true,tag:"J-POP単発クラス（休講）"}),n.hiphop()],
+  15:[n.kids1(),n.jrShReq(),n.kids2(),
+      Object.assign(n.single("15:30","16:55","ATEEZ","Drip",T9,"Moon",null,"Moon先生クラス・初回（新講師おためしクラス）"),{trial:true}),
+      Object.assign(n.master(),{tag:"マスタークラス（日曜）・3週目"}),
+      n.single("19:30","20:55","BOYNEXTDOOR","ANIMAL",T4,"TAICHI",MV.animal)],
+  16:[n.kidsTk(),Object.assign(n.jrTkReq(),{tag:"K-POPジュニアクラス（高田馬場）・新曲スタート"}),n.basic("Permission to Dance ラスサビ")],
+  18:[n.hs()],
+  19:[n.vocal(),n.vocalB(),n.single("20:00","21:25","A2O LITE","NEON",T9,"TAICHI",MV.neon)],
+  20:[Object.assign(n.single("19:30","20:55","RESCENE","Inside Out",T3,"Moon",null,"Moon先生クラス（金曜）・初回（新講師おためしクラス）"),{trial:true})],
+  21:[n.kids3(),n.single("15:30","16:55","Michael Jackson","Dangerous",T9,"TAICHI",null),
+      n.single("17:00","18:25","&TEAM","MISMATCH",T3,"HINATA",MV.mismatch),n.hiphop()],
+  22:[n.kids1(),n.jrShReq(),n.kids2(),
+      n.single("15:30","16:55","&TEAM","Good Boy",T9,"Moon",MV.goodboy,"Moon先生クラス"),
+      Object.assign(n.master(),{tag:"マスタークラス（日曜）・4週目（仕上げ）"}),
+      n.single("19:30","20:55","aespa","KISS N TELL",T4,"TAICHI",MV.kissntell)],
+  25:[n.hs()],
+  26:[n.vocal(),n.vocalB(),n.single("20:00","21:25","TXT","Chasing That Feeling",T9,"TAICHI",MV.chasing)],
+  28:[n.kids3(),n.single("15:30","16:55","HUNTR/X","Golden",T9,"TAICHI",MV.golden),
+      n.single("17:00","18:25","XG","WOKE UP",T3,"HINATA",MV.wokeup),n.hiphop()],
+  29:[n.single("15:30","16:55","NewJeans","Attention",T9,"Moon",MV.attention,"Moon先生クラス"),
+      n.single("17:00","18:25","BTS","FIRE",T4,"TAICHI",MV.fire,"単発クラス（総復習）"),
+      n.single("19:30","20:55","ENHYPEN","Bloody Paradise",T4,"TAICHI",MV.bloody)],
+  30:[n.kidsTk(),n.jrTkReq(),n.basic("Permission to Dance 通し")]
+};
+
+// ===== 月ごとの案内文（クラス紹介カード・お知らせ・更新日） ==============
+const BASE = {
+  master:"4週かけて1曲をフルで完成させるクラス。毎週はじめに前回の復習をするので、途中の週からでも参加できます。",
+  single:"1回完結。その日のうちにサビが踊れるようになります。予定が合う日だけ気軽に参加できるので、はじめての方はここから。",
+  basic:"リズム取り・アイソレーションなど、ダンスの土台をつくるクラス。マスタークラスの予習・復習としても使えます。",
+  shoot:"1回目に振付とフォーメーション、2回目に動画撮影。映像は編集してTS公式SNSで公開し、参加された方にもお渡しします。全2回のご参加が必要です。",
+  hiphop:"アップ・ダウンなどのリズムの取り方から、短い振付まで。HIPHOPのノリを体で覚えていくクラスです。",
+  contemp:"呼吸と体の流れで気持ちを表現するクラス。バレエ・ジャズの基礎も取り入れながら、1曲を作品として仕上げます。",
+  trial:"新しく加わった講師のレッスンを、新講師おためしクラスチケット（¥1,500）でも気軽に受けられる回です。",
+  vocal:"韓国・日本のオーディション対策を、発声・歌唱・見せ方まで少人数で。月謝制・振替ありです。担当はYURI。",
+  kids:"小学生・中学生・高校生向けの月謝制クラス。約3ヶ月かけて1曲を完成させ、仕上がったら服装を揃えて動画撮影をします。高田馬場・新富町の両スタジオで開催。"
+};
+const INFO = {
+  "2026-09":{
+    cards:{
+      master:["日曜 17:00 ／ 19:30・90分","9月はBTS『Anpanman』とStray Kids『This & That』の2曲。"],
+      single:["木・金・土・90分","9月は9曲。"],
+      basic:["月曜 20:00・90分","9月はBTS『Anpanman』。"],
+      shoot:["9/12・9/20・全2回","担当はA.Ka。"],
+      vocal:["木曜 17:00 ／ 18:00・45分",""],
+      kids:["土・日・月・水・60分",""]
+    },
+    chgH:"9月からの変更",
+    chgP:"K-POPボーカルクラス（YURI）が<strong>毎週木曜 17:00-17:45 ／ 18:00-18:45</strong> に変わりました。日曜19:30は4週で1曲を仕上げるマスタークラスになります。",
+    foot:"2026年9月版・9月21日更新／内容は変更になる場合があります。"
+  },
+  "2026-10":{
+    cards:{
+      master:["日曜 17:00 ／ 木曜 20:00","10月は日曜がBTS『FIRE』、木曜がSEVENTEEN『LOVE, MONEY, FAME』の2曲。"],
+      single:["金・土・日","10月は15曲。講師はTAICHI・A.Ka・HINATA。10/30のILLIT『I Got Your Back』は休講です。10/10はJ-POP単発（EBiDAN『Yes!東京』）、10/31のハロウィンはMichael Jackson『Thriller』。"],
+      basic:["月曜 20:00","10/5でBTS『Anpanman』を仕上げ、10/12からはマスタークラスと同じBTS『FIRE』。"],
+      hiphop:["土曜 18:30・10/17スタート","担当はHINATA。"],
+      contemp:["土曜 20:00・10/3スタート","担当はギョンス（レッスンは韓国語）。10月はTAEYANG『눈,코,입』を仕上げて、10/31に動画撮影。10/10はお休みです。"],
+      vocal:["木曜 17:00 ／ 18:00・45分","10/22の17:00は休講、10/29は5週目のためお休みです。"],
+      kids:["土・日・月・水",""]
+    },
+    chgH:"10月からの新クラス",
+    chgP:"<strong>コンテンポラリー（ギョンス・土曜 20:00）</strong>が10/3から、<strong>HIPHOP（HINATA・土曜 18:30）</strong>が10/17からスタート。ボーカルクラスは引き続き<strong>毎週木曜 17:00-17:45 ／ 18:00-18:45</strong> です。",
+    foot:"2026年10月版・10月27日更新／内容は変更になる場合があります。"
+  },
+  "2026-11":{
+    cards:{
+      master:["日曜 17:00・90分","11月はBTS『Permission to Dance』を1月かけて仕上げます。"],
+      single:["木・金・土・日","11月は19クラス＋Moon先生のクラスが4回（11/15・20・22・29）。講師はTAICHI・HINATA・Moon。Moon先生の曲は11/15 ATEEZ『Drip』、11/20 RESCENE『Inside Out』、11/22 &TEAM『Good Boy』、11/29 NewJeans『Attention』。また11/13のNCT WISH『I SPY』はMoon先生の代講になりました。11/14のJ-POP単発（HANA『Drop』）は休講になりました。11/29は10月にやったBTS『FIRE』の総復習です。"],
+      basic:["月曜 20:00","11月はマスタークラスと同じBTS『Permission to Dance』を週ごとに進めます。"],
+      hiphop:["土曜 18:30","担当はHINATA。"],
+      trial:["11/7・11/15・11/20","11/7はHINATA（単発 ATEEZ『BAD』17:00・HIPHOP 18:30）、11/15（日 15:30）と11/20（金 19:30）はMoon。"],
+      vocal:["木曜 17:00 ／ 18:00・45分",""],
+      kids:["土・日・月・水",""]
+    },
+    chgH:"11月のお知らせ",
+    chgP:"<strong>K-POPシューティング（撮影）クラスは11月はお休み</strong>です（A.Kaがお休みのため。再開は決まり次第お知らせします）。マスタークラスは<strong>日曜 17:00</strong>、木曜20:00は11月は単発クラスになります。<strong>新しくMoon先生のクラス</strong>が11/15（日曜15:30・ATEEZ『Drip』）・11/20（金曜19:30・RESCENE『Inside Out』）からスタートします。<strong>新講師おためしクラス</strong>（11/7のHINATA先生の単発（ATEEZ『BAD』）・HIPHOP、11/15・11/20のMoon先生）は、<strong>新講師おためしクラスチケット（¥1,500）</strong>でも参加できます。",
+    foot:"2026年11月版・11月16日更新／内容は変更になる場合があります。"
+  }
+};
+
+// ===== 月のデータ =====================================================
+// 月を追加するときは、この配列に 1 ブロック足すだけです（古い順に並べる）。
+//   { y:年, m:月, data:{ 日:[レッスン, ...] } }
+// 曜日の並びと日数は年月から自動で計算されるので、指定は不要です。
+const MONTHS = [
+  { y:2026, m:9, data:SEP2026 },
+  { y:2026, m:10, data:OCT2026 },
+  { y:2026, m:11, data:NOV2026 }
+];
+
+const DOW = ["日","月","火","水","木","金","土"];
+const CATS = ["master","single","basic","shoot","hiphop","contemp","trial","vocal","kids"];
+const active = new Set(CATS);
+let selected = null;
+
+// 実際の今日の日付。表示中の月が今月のときだけ日付に印を付ける
+const NOW = new Date();
+const NOW_Y = NOW.getFullYear(), NOW_M = NOW.getMonth() + 1, NOW_D = NOW.getDate();
+
+MONTHS.forEach(M => {
+  M.days = new Date(M.y, M.m, 0).getDate();
+  M.firstCol = new Date(M.y, M.m - 1, 1).getDay();
+  M.key = M.y + "-" + String(M.m).padStart(2, "0");
+});
+
+// 起動時は「今月」を開く。無ければ、今より後で一番近い月 → 無ければ一番新しい月
+let mi = (() => {
+  const now = NOW_Y * 12 + NOW_M;
+  let exact = -1, next = -1;
+  MONTHS.forEach((M, i) => {
+    const v = M.y * 12 + M.m;
+    if(v === now) exact = i;
+    if(v > now && next === -1) next = i;
+  });
+  if(exact >= 0) return exact;
+  if(next >= 0) return next;
+  return MONTHS.length - 1;
+})();
+
+const M = () => MONTHS[mi];
+const DATA = () => M().data;
+const DAYS = () => M().days;
+const FIRST_COL = () => M().firstCol;
+const isThisMonth = () => M().y === NOW_Y && M().m === NOW_M;
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shown = d => (DATA()[d] || []).filter(l => active.has(l.cat) || (l.trial && active.has("trial")));
+
+function renderGrid(){
+  const cells = [];
+  const first = FIRST_COL(), days = DAYS(), mm = M().m;
+  const today = isThisMonth() ? NOW_D : -1;
+  for(let i=0;i<first;i++) cells.push(`<div class="day day--pad" aria-hidden="true"></div>`);
+  for(let d=1; d<=days; d++){
+    const col = (first + d - 1) % 7;
+    const ev = shown(d);
+    const cls = ["day"];
+    if(col === 0) cls.push("sun");
+    if(col === 6) cls.push("sat");
+    if(d === today) cls.push("day--today");
+    if(!ev.length) cls.push("day--none");
+    const pips = ev.map(l => `<span class="pip${l.off?" pip--off":""}" data-cat="${l.cat}"></span>`).join("");
+    const slots = ev.map(l => `<span class="slot${l.off?" slot--off":""}" data-cat="${l.cat}">${l.off?(l.offLabel||"休講"):l.s}</span>`).join("");
+    cells.push(
+      `<button type="button" class="${cls.join(" ")}" data-day="${d}"
+         aria-pressed="${d === selected}"
+         aria-label="${mm}月${d}日（${DOW[col]}）${ev.length ? ev.length + "レッスン" : "レッスンなし"}"
+         ${ev.length ? "" : "disabled"}>
+        <span class="day__num">${d}</span>
+        <span class="pips">${pips}</span>
+        <span class="slots">${slots}</span>
+      </button>`
+    );
+  }
+  const tail = (7 - ((first + days) % 7)) % 7;
+  for(let i=0;i<tail;i++) cells.push(`<div class="day day--pad" aria-hidden="true"></div>`);
+  document.getElementById("grid").innerHTML = cells.join("");
+}
+
+// このページを claude.ai で公開する場合は false（外部フレームがブロックされるため）。
+// Wix など自社サイトに設置する場合は true にすると、ページ内で動画が再生されます。
+const INLINE_PLAYER = true;
+
+let vidSeq = 0;
+const ytId = url => {
+  const m = String(url).match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : null;
+};
+
+function lessonHTML(l, y, m, d){
+  const inner = l.artist
+    ? `${esc(l.artist)} <span class="bracket">『</span>${esc(l.title)}<span class="bracket">』</span>`
+    : esc(l.title);
+  const vid = (l.mv && !l.off) ? ytId(l.mv) : null;
+  const vidId = vid && INLINE_PLAYER ? `vid-${++vidSeq}` : "";
+  let song, panel = "";
+  if(vid && INLINE_PLAYER){
+    song = `<button type="button" class="lsn__song" aria-expanded="false" aria-controls="${vidId}"
+         data-yt="${vid}" data-target="${vidId}">${inner}<span class="play" aria-hidden="true">▶</span></button>`;
+    panel = `<div class="vid" id="${vidId}" hidden>
+         <div class="vid__frame"></div>
+         <p class="vid__fall">再生できないときは <a href="${l.mv}" target="_blank" rel="noopener">YouTubeで開く</a></p>
+       </div>`;
+  } else if(vid){
+    song = `<a class="lsn__song" href="${l.mv}" target="_blank" rel="noopener">${inner}<span class="play" aria-hidden="true">▶</span></a>`;
+  } else {
+    song = `<span class="lsn__song">${inner}</span>`;
+  }
+  const book = l.off ? "" : `<a class="lsn__book" href="${bookURL(l, y, m, d)}" target="_blank" rel="noopener">予約する</a>`;
+  return `<li class="lsn${l.off?" lsn--off":""}" data-cat="${l.cat}">
+    <span class="lsn__time">${l.s}</span>
+    <span class="lsn__body">
+      <span class="lsn__tag">${esc(l.tag)}</span>
+      ${song}
+      <span class="lsn__meta">${l.s}–${l.e}／<a href="${mapFor(l.room)}" target="_blank" rel="noopener">${esc(l.room)}</a>${
+        PROFILE[l.teacher]
+          ? `／<a href="${PROFILE[l.teacher]}" target="_blank" rel="noopener">${esc(l.teacher)}</a>`
+          : `／${esc(l.teacher)}`
+      }</span>
+    </span>
+    ${book}
+    ${panel}
+  </li>`;
+}
+
+function renderDetail(){
+  const box = document.getElementById("detail");
+  if(selected === null){
+    box.innerHTML = `<p class="empty">日付を選ぶと、その日のレッスンが表示されます。</p>`;
+    return;
+  }
+  const col = (FIRST_COL() + selected - 1) % 7;
+  const ev = shown(selected);
+  box.innerHTML = `
+    <div class="detail__head">
+      <span class="detail__date">${M().m}月${selected}日（${DOW[col]}）</span>
+      <span class="detail__meta">${ev.length} LESSONS</span>
+    </div>
+    ${ev.length ? `<ul class="lsns">${ev.map(l => lessonHTML(l, M().y, M().m, selected)).join("")}</ul>`
+                : `<p class="empty">この日は表示中のクラスがありません。</p>`}`;
+}
+
+function firstDayWithLessons(){
+  const days = DAYS();
+  const from = isThisMonth() ? NOW_D : 1;
+  for(let d = from; d <= days; d++) if(shown(d).length) return d;
+  for(let d = 1; d <= days; d++) if(shown(d).length) return d;
+  return null;
+}
+
+function renderMonth(){
+  const mm = String(M().m).padStart(2, "0");
+  document.getElementById("mnum").innerHTML = mm[0] + "<span>" + mm[1] + "</span>";
+  document.getElementById("mtitle").textContent = `${M().y}年${M().m}月のレッスン`;
+  const prev = document.getElementById("mprev"), next = document.getElementById("mnext");
+  prev.disabled = mi === 0;
+  next.disabled = mi === MONTHS.length - 1;
+  prev.textContent = mi > 0 ? `◀ ${MONTHS[mi-1].m}月` : "◀ 前の月";
+  next.textContent = mi < MONTHS.length - 1 ? `${MONTHS[mi+1].m}月 ▶` : "次の月 ▶";
+  document.getElementById("mnow").textContent =
+    isThisMonth() ? "今月" : (MONTHS.length > 1 ? `${mi + 1} / ${MONTHS.length}` : "");
+  document.title = `TS ${M().m}月レッスンカレンダー`;
+  const info = INFO[M().key] || {cards:{}};
+  const has = new Set();
+  Object.values(DATA()).forEach(ls => ls.forEach(l => { has.add(l.cat); if(l.trial) has.add("trial"); }));
+  document.querySelectorAll(".card[data-only]").forEach(card=>{
+    const c = card.dataset.only, ci = info.cards[c];
+    card.hidden = !has.has(c);
+    card.querySelector(".card__when").textContent = ci ? ci[0] : "";
+    card.querySelector(".card__desc").textContent = BASE[c] + (ci && ci[1] ? ci[1] : "");
+  });
+  document.querySelectorAll(".chip[data-cat]").forEach(chip=>{
+    if(chip.dataset.cat !== "all") chip.hidden = !has.has(chip.dataset.cat);
+  });
+  document.getElementById("chgH").textContent = info.chgH || "お知らせ";
+  document.getElementById("chgP").innerHTML = info.chgP || "";
+  document.getElementById("foot").textContent = info.foot || "";
+}
+
+function goMonth(step){
+  const t = mi + step;
+  if(t < 0 || t >= MONTHS.length) return;
+  mi = t;
+  selected = null;
+  render();
+  document.querySelector(".cal").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function render(){
+  if(selected === null || !shown(selected).length) selected = firstDayWithLessons();
+  renderMonth();
+  renderGrid();
+  renderDetail();
+  document.querySelectorAll(".chip[data-cat]").forEach(c=>{
+    c.setAttribute("aria-pressed",
+      String(c.dataset.cat === "all" ? active.size === CATS.length : active.has(c.dataset.cat)));
+  });
+}
+
+document.getElementById("detail").addEventListener("click", e=>{
+  const btn = e.target.closest("button.lsn__song");
+  if(!btn) return;
+  const panel = document.getElementById(btn.dataset.target);
+  if(!panel) return;
+  const open = btn.getAttribute("aria-expanded") === "true";
+  if(open){
+    btn.setAttribute("aria-expanded","false");
+    panel.hidden = true;
+    panel.querySelector(".vid__frame").innerHTML = "";
+    return;
+  }
+  document.querySelectorAll('button.lsn__song[aria-expanded="true"]').forEach(b=>{
+    b.setAttribute("aria-expanded","false");
+    const p = document.getElementById(b.dataset.target);
+    if(p){ p.hidden = true; p.querySelector(".vid__frame").innerHTML = ""; }
+  });
+  btn.setAttribute("aria-expanded","true");
+  panel.hidden = false;
+  panel.querySelector(".vid__frame").innerHTML =
+    `<iframe src="https://www.youtube-nocookie.com/embed/${btn.dataset.yt}?rel=0&autoplay=1"
+      title="レッスン曲の参考動画" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
+      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+});
+
+document.getElementById("grid").addEventListener("click", e=>{
+  const btn = e.target.closest(".day[data-day]");
+  if(!btn || btn.disabled) return;
+  selected = Number(btn.dataset.day);
+  render();
+  document.getElementById("detail").scrollIntoView({behavior:"smooth", block:"nearest"});
+});
+
+document.querySelectorAll(".card[data-only]").forEach(card=>{
+  card.addEventListener("click", ()=>{
+    active.clear(); active.add(card.dataset.only);
+    selected = null;
+    render();
+    document.querySelector(".cal").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+});
+
+document.querySelectorAll(".chip").forEach(chip=>{
+  chip.addEventListener("click", ()=>{
+    const c = chip.dataset.cat;
+    if(c === "all"){ CATS.forEach(k=>active.add(k)); }
+    else if(active.has(c) && active.size === 1){ CATS.forEach(k=>active.add(k)); }
+    else if(active.size === CATS.length){ active.clear(); active.add(c); }
+    else if(active.has(c)){ active.delete(c); }
+    else { active.add(c); }
+    render();
+  });
+});
+
+document.getElementById("mprev").addEventListener("click", ()=> goMonth(-1));
+document.getElementById("mnext").addEventListener("click", ()=> goMonth(1));
+
+render();
+</script>
+
+</body>
+</html>
