@@ -516,7 +516,37 @@ const MV = {
   bloody:"https://www.youtube.com/watch?v=bPjrHu60278",
   handsup:"https://www.youtube.com/watch?v=NqRu-V3mfmk",
   goodboy:"https://www.youtube.com/watch?v=fgallasedxQ",
-  attention:"https://www.youtube.com/watch?v=1VAn7CX_omg"
+  attention:"https://www.youtube.com/watch?v=1VAn7CX_omg",
+  // 12月（リクエスト記事のリンクと同じ動画）
+  ifisay:"https://youtu.be/RYMQOcxeg6U",
+  gobig:"https://youtu.be/OzcZYiUQJSs",
+  monalisa:"https://youtu.be/rtkauA11n9M",
+  two0:"https://youtu.be/VnjJeGKG158",
+  drip:"https://youtu.be/iqQWCYMlMw0",
+  bdaywish:"https://youtu.be/QA4DVpNl_8U",
+  idol:"https://youtu.be/bhWXw56puNY",
+  callmyname:"https://youtu.be/lAf01WUYtf8",
+  feelspecial:"https://youtu.be/MPD36TJJFmY",
+  miroh:"https://youtu.be/MQXLTw2Awhk",
+  nottoday:"https://youtu.be/_PwYjNh1bww",
+  onlyone:"https://youtu.be/PQjovLrnvVo",
+  blackswan:"https://youtu.be/fTS1jAhWPbw",
+  smooth:"https://youtu.be/h_D3VFfhvs4",
+  fakelove:"https://youtu.be/nQySbNGu4g0",
+  thunder:"https://youtu.be/MrhhTOL-oUA",
+  runwild:"https://youtu.be/sggpznX28_4",
+  something:"https://youtu.be/ai2QKOrTnjs",
+  seeyou:"https://youtu.be/cDQdR6i4W9o",
+  loveoptions:"https://youtu.be/NPqtL1dtrlA",
+  bangmma:"https://youtu.be/1M1XyP6_aXU",
+  arrest:"https://youtu.be/xB5Ia_Nnlvg",
+  replay:"https://youtu.be/MiMmtdRfQrA",
+  yoidon:"https://youtu.be/2Z17-paCLsw",
+  boogie:"https://youtu.be/wG7pnZttup8",
+  case143:"https://www.youtube.com/watch?v=voBRTzZ0FNo",
+  lookscankillsh:"https://www.youtube.com/watch?v=vL4y-ZuKzZs",
+  handsupk:"https://www.youtube.com/watch?v=9dNsyWhJ2P8",
+  rebelheartk:"https://youtu.be/TT1rdIBPfmY"
 };
 const MAP_TAKA = "https://www.google.com/maps/search/?api=1&query=" +
   encodeURIComponent("BASS ON TOP 高田馬場店 東京都新宿区高田馬場1-33-14 サンフラワービル");
@@ -703,6 +733,68 @@ const NOV2026 = {
   30:[n.kidsTk(),n.jrTkReq(),n.basic("Permission to Dance 通し")]
 };
 
+// ===== 2026年12月（5分前退室の実時間で表記・BASS ON TOP工事中のため部屋が月ごとに違う） =====
+const R = n => "高田馬場 " + n + "スタジオ";
+const dc = {
+  single:(s,e,a,t,room,teacher,mv,tag) => L("single",s,e,tag||"単発クラス",a,t,room,teacher,mv),
+  jpop:(s,e,a,t,room,teacher,mv) => L("single",s,e,"J-POP単発クラス",a,t,room,teacher,mv),
+  basic:(a,t,room,mv) => L("basic","20:00","21:25","基礎クラス",a,t,room,"TAICHI",mv),
+  hiphop:room => L("hiphop","18:30","19:55","HIPHOPクラス","","HIPHOP",room,"HINATA",null),
+  vocal:room => L("vocal","17:00","17:45","K-POPボーカルクラス","","オーディション対策（発声・歌唱・見せ方）",room,"YURI",null,BK_VOCAL),
+  vocalB:room => L("vocal","18:00","18:45","K-POPボーカルクラス","","オーディション対策（発声・歌唱・見せ方）",room,"YURI",null,BK_VOCAL),
+  kidsTk:room => L("kids","17:00","17:55","K-POPキッズクラス（高田馬場）","MEOVV","HANDS UP",room,"TAICHI",MV.handsupk),
+  jrTk:room => L("kids","18:30","19:25","K-POPジュニアクラス（高田馬場）","Stray Kids","CASE 143",room,"TAICHI",MV.case143),
+  hs:(s,e,room) => L("kids",s,e,"K-POPハイスクールクラス（高田馬場）","aespa","Drama",room,"TAICHI",MV.drama),
+  kids1:() => L("kids","10:00","10:55","K-POPキッズ①クラス（新富町）","","新曲（リクエスト募集中・決まり次第お知らせします）",SH,"TAICHI",null,BK_SHIN),
+  jrSh:() => L("kids","11:05","12:00","K-POPジュニアクラス（新富町）","IVE","Looks Can Kill",SH,"TAICHI",MV.lookscankillsh,BK_SHIN),
+  kids2:() => L("kids","13:00","13:55","K-POPキッズ②クラス（新富町）","IVE","REBEL HEART",SH,"TAICHI",MV.rebelheartk,BK_SHIN),
+  kids3:() => L("kids","11:00","11:55","K-POPキッズ③クラス（新富町）","Hearts2Hearts","Lemon Tang",SH,"TAICHI",MV.lemontang,BK_SHIN)
+};
+const DEC2026 = {
+  2:[dc.hs("18:00","18:55",R(12))],
+  3:[dc.vocal(R(14)),dc.vocalB(R(14)),dc.single("21:30","22:25","BOYNEXTDOOR","IF I SAY, I LOVE YOU",R(12),"TAICHI",MV.ifisay)],
+  4:[dc.single("19:30","20:55","TXT","I'll See You There Tomorrow",R(11),"Moon",MV.seeyou)],
+  5:[dc.kids3(),dc.single("15:30","16:55","ENHYPEN","Go Big or Go Home（ダンスブレイク）",R(16),"TAICHI",MV.gobig),
+     dc.single("17:00","18:25","A2O LITE","NEON（イントロ）",R(16),"HINATA",MV.neon),dc.hiphop(R(16))],
+  6:[Object.assign(L("kids","10:00","10:55","K-POPキッズ①クラス（新富町）","ENHYPEN","Knife",SH,"TAICHI",MV.knife,BK_SHIN),{tag:"K-POPキッズ①クラス（新富町）・動画撮影2日目"}),
+     dc.jrSh(),dc.kids2(),
+     dc.single("14:30","15:55","CHAE RYEONG","Lovesick",R(11),"Moon",null),
+     dc.single("17:00","18:25","j-hope","MONA LISA",R(15),"TAICHI",MV.monalisa),
+     dc.single("19:30","20:55","BTS","2.0",R(12),"TAICHI",MV.two0)],
+  7:[dc.kidsTk(R(12)),dc.jrTk(R(16)),dc.basic("BTS","2.0",R(16),MV.two0)],
+  9:[dc.hs("18:00","18:55",R(12))],
+  10:[dc.vocal(R(14)),dc.vocalB(R(14)),dc.single("21:30","22:25","ATEEZ","Drip",R(12),"TAICHI",MV.drip)],
+  11:[dc.single("19:30","20:55","BESTie","Love Options",R(11),"Moon",MV.loveoptions)],
+  12:[dc.kids3(),dc.single("15:30","16:55","NMIXX","Birthday Wish",R(11),"TAICHI",MV.bdaywish),
+      dc.jpop("17:00","18:25","&TEAM","Run Wild",R(11),"HINATA",MV.runwild),dc.hiphop(R(16))],
+  13:[dc.kids1(),dc.jrSh(),dc.kids2(),
+      dc.single("16:00","17:25","IVE","BANG BANG（MMAダンスブレイク）",R(10),"Moon",MV.bangmma),
+      dc.single("17:30","18:55","BTS","IDOL",R(10),"TAICHI",MV.idol),
+      dc.single("19:30","20:55","TWS","Call My Name",R(10),"TAICHI",MV.callmyname)],
+  14:[dc.kidsTk(R(12)),dc.jrTk(R(16)),dc.basic("BTS","IDOL",R(16),MV.idol)],
+  16:[dc.hs("18:00","18:55",R(12))],
+  17:[dc.vocal(R(14)),dc.vocalB(R(13)),dc.single("21:30","22:25","TWICE","Feel Special",R(12),"TAICHI",MV.feelspecial)],
+  18:[dc.single("19:30","20:55","ILLIT","You're Under Arrest",R(11),"Moon",MV.arrest)],
+  19:[dc.kids3(),dc.single("15:30","16:55","Stray Kids","MIROH",R(16),"TAICHI",MV.miroh),
+      dc.single("17:00","18:25","XG","SOMETHING AIN'T RIGHT",R(16),"HINATA",MV.something),dc.hiphop(R(16))],
+  20:[dc.kids1(),dc.jrSh(),dc.kids2(),
+      dc.single("15:30","16:55","SHINee","Replay",R(12),"Moon",MV.replay),
+      dc.single("17:00","18:25","BTS","Not Today",R(12),"TAICHI",MV.nottoday),
+      dc.single("19:30","20:55","BoA","Only One",R(12),"TAICHI",MV.onlyone)],
+  21:[dc.kidsTk(R(9)),dc.jrTk(R(9)),dc.basic("BTS","Black Swan",R(9),MV.blackswan)],
+  23:[dc.hs("18:30","19:25",R(9))],
+  24:[dc.vocal(R(7)),dc.vocalB(R(7)),dc.single("20:00","21:25","BTS","Black Swan",R(9),"TAICHI",MV.blackswan)],
+  25:[dc.single("19:30","20:55","NCT WISH","YO-I-DON!",R(3),"Moon",MV.yoidon)],
+  26:[dc.kids3(),dc.single("15:30","16:55","Michael Jackson","Smooth Criminal",R(9),"TAICHI",MV.smooth),
+      Object.assign(L("hiphop","17:00","17:55","HIPHOP体験会（小中学生向け）","","HIPHOP体験会（参加費¥1,500）",R(3),"HINATA",null),{}),
+      dc.jpop("18:30","19:55","HANA","Slidin'",R(3),"HINATA",null)],
+  27:[dc.kids1(),dc.jrSh(),dc.kids2(),
+      dc.single("15:30","16:55","NCT DREAM","Boogie Woogie",R(9),"Moon",MV.boogie),
+      dc.single("17:00","18:25","BTS","FAKE LOVE",R(4),"TAICHI",MV.fakelove),
+      dc.single("19:30","20:55","SEVENTEEN","THUNDER",R(4),"TAICHI",MV.thunder)],
+  28:[dc.kidsTk(R(9)),dc.jrTk(R(9)),dc.basic("BTS","FAKE LOVE",R(9),MV.fakelove)]
+};
+
 // ===== 月ごとの案内文（クラス紹介カード・お知らせ・更新日） ==============
 const BASE = {
   master:"4週かけて1曲をフルで完成させるクラス。毎週はじめに前回の復習をするので、途中の週からでも参加できます。",
@@ -756,6 +848,18 @@ const INFO = {
     chgH:"11月のお知らせ",
     chgP:"<strong>K-POPシューティング（撮影）クラスは11月はお休み</strong>です（A.Kaがお休みのため。再開は決まり次第お知らせします）。マスタークラスは<strong>日曜 17:00</strong>、木曜20:00は11月は単発クラスになります。<strong>新しくMoon先生のクラス</strong>が11/15（日曜15:30・ATEEZ『Drip』）・11/20（金曜19:30・RESCENE『Inside Out』）からスタートします。<strong>新講師おためしクラス</strong>（11/7のHINATA先生の単発（ATEEZ『BAD』）・HIPHOP、11/15・11/20のMoon先生）は、<strong>新講師おためしクラスチケット（¥1,500）</strong>でも参加できます。",
     foot:"2026年11月版・11月16日更新／内容は変更になる場合があります。"
+  },
+  "2026-12":{
+    cards:{
+      single:["木・金・土・日","12月は単発クラスが28回。講師はTAICHI・HINATA・Moon。BTSは『2.0』『IDOL』『Not Today』『Black Swan』『FAKE LOVE』。Moon先生は12/6が14:30から、12/13が16:00からです。12/12・12/26はJ-POP単発。12/26のHINATA先生18:30はHIPHOPの代わりにHANA『Slidin'』の単発です。"],
+      basic:["月曜 20:00","12月はBTSを週ごとに。12/7『2.0』、12/14『IDOL』、12/21『Black Swan』、12/28『FAKE LOVE』。"],
+      hiphop:["土曜 18:30（12/5・12・19）","担当はHINATA。12/26の17:00-17:55は小中学生向けのHIPHOP体験会（参加費¥1,500）です。"],
+      vocal:["木曜 17:00 ／ 18:00・45分","12/31は5週目のためお休みです。"],
+      kids:["土・日・月・水","新富町キッズ①は12/6が動画撮影2日目、12/13から新曲です。"]
+    },
+    chgH:"12月のお知らせ",
+    chgP:"BASS ON TOP（高田馬場）は<strong>改装工事のため、12月はいつもと部屋や時間が違うクラス</strong>があります。各日の部屋をご確認ください。<strong>12/29（火）〜1/3（日）は年末年始のため全クラスお休み</strong>です。マスタークラスとK-POPシューティング（撮影）クラスは12月はお休みです。",
+    foot:"2026年12月版・11月30日更新／内容は変更になる場合があります。"
   }
 };
 
@@ -766,7 +870,8 @@ const INFO = {
 const MONTHS = [
   { y:2026, m:9, data:SEP2026 },
   { y:2026, m:10, data:OCT2026 },
-  { y:2026, m:11, data:NOV2026 }
+  { y:2026, m:11, data:NOV2026 },
+  { y:2026, m:12, data:DEC2026 }
 ];
 
 const DOW = ["日","月","火","水","木","金","土"];
